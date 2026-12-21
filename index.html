@@ -69,11 +69,11 @@ a{color:var(--hd)}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-21.3";
+var APP_VERSION="2026-12-21.4";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
-{id:"jing",n:"淨土宗",d:"信願持名",j:["大乘無量壽經（中本華嚴圓密頓教法本）", "淨空老法師讀誦 大乘無量壽經（新版）", "觀無量壽經", "佛說阿彌陀經", "大勢至菩薩念佛圓通章", "普賢行願品", "觀自在菩薩章"],l:["往生論（無量壽經優波提舍）"],y:["觀自在菩薩章", "淨修捷要（夏蓮居編）", "寶王三昧懺（夏蓮居編）", "觀世音菩薩發願文"],s:["本師釋迦牟尼佛", "傳法上師", "歷代淨宗祖師"],b:["阿彌陀佛"],z:["阿彌陀佛心咒", "往生咒"],x:["一行三昧", "般舟三昧", "念佛三昧", "空 法門", "無相 法門", "無願 法門"]},
+{id:"jing",n:"淨土宗",d:"信願持名",j:["大乘無量壽經（中本華嚴圓密頓教法本）", "淨空老法師讀誦 大乘無量壽經（新版）", "觀無量壽經", "佛說阿彌陀經", "大勢至菩薩念佛圓通章", "普賢行願品", "觀自在菩薩章"],l:["往生論（無量壽經優波提舍）"],y:["淨修捷要（夏蓮居編）", "寶王三昧懺（夏蓮居編）", "觀世音菩薩發願文"],s:["本師釋迦牟尼佛", "傳法上師", "歷代淨宗祖師"],b:["阿彌陀佛"],z:["阿彌陀佛心咒", "往生咒"],x:["一行三昧", "般舟三昧", "念佛三昧", "空 法門", "無相 法門", "無願 法門"]},
 {id:"lv",n:"律宗",d:"戒・定・慧",j:["梵網經", "十善業道經"],l:["在家備覽", "聖八分戒"]},
 {id:"tai",n:"天台宗",d:"一心三觀",j:["妙法蓮華經"],l:["摩訶止觀", "法華玄義", "法華文句", "修習止觀坐禪法要", "教觀綱宗", "選佛圖"]},
 {id:"fa",n:"法相宗",d:"唯識・百法",j:["解深密經"],l:["成唯識論", "瑜伽師地論"]},
@@ -174,6 +174,10 @@ function applyD(D){
   each(S.plans[sid],function(p,arr){arr.forEach(function(e){if(e.n===a)e.n=b})});
   each(S.pick[sid],function(c,v){if(v===a)S.pick[sid][c]=b});
   each(S.add[sid],function(c,ar){var i=ar.indexOf(a);if(i>=0)ar[i]=b})})});
+ each(D.removeItems,function(sid,o){if(!S.add[sid])return;each(o,function(c,names){(names||[]).forEach(function(n){var k="rm|"+sid+"|"+c+"|"+n;if(S.once[k])return;S.once[k]=1;
+  var ar=S.add[sid][c];if(ar){var i=ar.indexOf(n);if(i>=0)ar.splice(i,1)}
+  if(S.pick[sid]&&S.pick[sid][c]===n)delete S.pick[sid][c]
+ })})});
  each(D.oldlinks,function(sid,o){if(!S.lib[sid])return;each(o,function(n,arr){var u=((D.links||{})[sid]||{})[n];if(Array.isArray(u))u=u.join("\n");if(u&&arr.indexOf(S.lib[sid][n])>=0)S.lib[sid][n]=u})});
  each(D.links,function(sid,o){if(!S.lib[sid])return;each(o,function(n,u){if(S.lib[sid][n]===undefined)S.lib[sid][n]=Array.isArray(u)?u.join("\n"):u})});
  each(D.texts,function(sid,o){if(!S.txt[sid])S.txt[sid]={};each(o,function(n,u){if(S.txt[sid][n]===undefined)S.txt[sid][n]=u})});
