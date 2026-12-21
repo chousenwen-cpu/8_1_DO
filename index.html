@@ -69,7 +69,7 @@ a{color:var(--hd)}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-21.5";
+var APP_VERSION="2026-12-21.6";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
@@ -197,7 +197,7 @@ function loadD(btn){
   if(ch)render();if(btn)u2(UP2);
  }).catch(function(er){if(btn)u2(er&&er.name==="AbortError"?"資料：讀取 defaults.json 逾時，請稍後再試":"資料：無法讀取 defaults.json（請確認已上傳，且是從 GitHub 網址開啟）")}).finally(function(){if(timer)clearTimeout(timer)})}
 var TOP0=[{id:"li",n:"理明",h:"多聽正法講經"},{id:"xin",n:"信深",h:"六信：自、他、理、事、因、果"},{id:"yuan",n:"願切",h:"四弘誓願、普賢十願，願無盡"},{id:"xing",n:"行專",h:""}];
-var PLY={},TT={q:[],i:0,on:false,tok:0,au:null,name:"",mode:(S.tts&&S.tts.m)||"d",rate:(S.tts&&S.tts.r)||1};
+var PLY={},TT={q:[],i:0,on:false,tok:0,au:null,name:"",mode:(S.tts&&S.tts.m)||"d",rate:(S.tts&&S.tts.r)||1,voice:(S.tts&&S.tts.v)||"a"};
 function urls(v){return String(v||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)}
 function urlEditor(sid,n){
  var values=urls(S.lib[sid][n]||""),counts=S.urlCount[sid],count=Math.max(1,values.length,Number(counts[n])||0),h="";
@@ -217,14 +217,24 @@ function chunks(t,max){var ps=t.replace(/\r/g,"").split(/([。！？；：\n])/)
  out.forEach(function(x){x=x.replace(/\s+/g," ").trim();while(x.length>max){r.push(x.slice(0,max));x=x.slice(max)}if(x)r.push(x)});return r}
 function ttsStop(q){TT.on=false;TT.tok++;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(TT.au)TT.au.pause();if(!q){$("pl").innerHTML="";$("pl").hidden=true}}
 function ttsHint(m){var e=$("tth");if(e)e.textContent=m||("第 "+(TT.i+1)+" / "+TT.q.length+" 段")}
-function ttsPanel(){var pl=$("pl");pl.innerHTML='<div class="ph"><b>🔊 '+esc(TT.name)+'</b><button class="b" data-x="1">✕</button></div><div class="hint" id="tth"></div><div class="pr" style="flex-wrap:wrap"><button class="b" data-ttsp="1">暫停／繼續</button><button class="b" data-ttsn="1">下一段</button><button class="b" data-ttss="1">停止</button></div><div class="pr"><select class="in" data-ttm="1"><option value="d"'+(TT.mode==="d"?' selected':'')+'>手機內建朗讀</option><option value="g"'+(TT.mode==="g"?' selected':'')+'>Google 線上朗讀</option></select><select class="in" data-ttr="1" style="width:84px;flex:none">'+[0.8,1,1.2,1.5].map(function(r){return '<option value="'+r+'"'+(TT.rate===r?' selected':'')+'>'+r+'x</option>'}).join("")+'</select></div>';pl.hidden=false}
+function ttsVoicePitch(){return {a:1,f:1.12,m:0.78,c:1.35,e:0.82}[TT.voice]||1}
+function ttsChooseVoice(profile){
+ if(!window.speechSynthesis||!speechSynthesis.getVoices)return null;
+ var voices=speechSynthesis.getVoices().filter(function(v){return /zh|Chinese|中文|CMN/i.test((v.lang||"")+" "+(v.name||""))});
+ if(!voices.length)return null;
+ var kw={f:["female","woman","xiaoxiao","huihui","yaoyao","女","婷","小"],m:["male","man","yunxi","yunyang","男","梁","揚"],c:["child","kid","xiaolan","童","幼"],e:["elder","senior","grand","老","長者"]}[profile]||[];
+ var exact=voices.filter(function(v){var t=((v.name||"")+" "+(v.lang||"")).toLowerCase();return kw.some(function(k){return t.indexOf(k.toLowerCase())>=0})});
+ if(exact.length)return exact[0];
+ return voices[0];
+}
+function ttsPanel(){var pl=$("pl");pl.innerHTML='<div class="ph"><b>🔊 '+esc(TT.name)+'</b><button class="b" data-x="1">✕</button></div><div class="hint" id="tth"></div><div class="pr" style="flex-wrap:wrap"><button class="b" data-ttsp="1">暫停／繼續</button><button class="b" data-ttsn="1">下一段</button><button class="b" data-ttss="1">停止</button></div><div class="pr"><select class="in" data-ttm="1"><option value="d"'+(TT.mode==="d"?' selected':'')+'>手機內建朗讀</option><option value="g"'+(TT.mode==="g"?' selected':'')+'>Google 線上朗讀</option></select><select class="in" data-ttr="1" style="width:84px;flex:none">'+[0.8,1,1.2,1.5].map(function(r){return '<option value="'+r+'"'+(TT.rate===r?' selected':'')+'>'+r+'x</option>'}).join("")+'</select></div><div class="pr"><select class="in" data-ttv="1"><option value="a"'+(TT.voice==="a"?' selected':'')+'>自動聲線</option><option value="f"'+(TT.voice==="f"?' selected':'')+'>女聲</option><option value="m"'+(TT.voice==="m"?' selected':'')+'>男聲</option><option value="c"'+(TT.voice==="c"?' selected':'')+'>童聲</option><option value="e"'+(TT.voice==="e"?' selected':'')+'>老年聲</option></select></div>';pl.hidden=false}
 function ttsStart(sid,n){var x=(S.txt[sid]||{})[n]||"";if(!x.trim()||x.trim().indexOf("http")===0)return false;
  ttsStop(1);TT.q=chunks(x,110);TT.i=0;TT.on=true;TT.name=n;ttsPanel();ttsNext();return true}
 function ttsNext(){if(!TT.on)return;if(TT.i>=TT.q.length){TT.on=false;ttsHint("朗讀完畢");return}
  ttsHint();var s=TT.q[TT.i],tk=++TT.tok,go=function(){if(tk===TT.tok){TT.i++;ttsNext()}};
  if(TT.mode==="g"){var a=TT.au||(TT.au=new Audio());a.onended=go;a.onerror=function(){if(tk===TT.tok){TT.on=false;ttsHint("線上朗讀失敗（可能被網站或瀏覽器擋住），請改用手機內建朗讀")}};a.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-TW&q="+encodeURIComponent(s);a.playbackRate=TT.rate;var p=a.play();if(p&&p.catch)p.catch(function(){if(tk===TT.tok){TT.on=false;ttsHint("線上朗讀被擋住，請改用手機內建朗讀")}})}
  else{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){TT.on=false;ttsHint("這個瀏覽器不支援內建朗讀，請改選 Google 線上朗讀");return}
-  var u=new SpeechSynthesisUtterance(s);u.lang="zh-TW";u.rate=TT.rate;u.onend=go;u.onerror=function(){if(tk===TT.tok){TT.on=false;ttsHint("內建朗讀失敗，請確認手機有安裝中文語音")}};speechSynthesis.speak(u)}}
+  var u=new SpeechSynthesisUtterance(s),voice=ttsChooseVoice(TT.voice);u.lang="zh-TW";u.rate=TT.rate;u.pitch=ttsVoicePitch();if(voice)u.voice=voice;u.onend=go;u.onerror=function(){if(tk===TT.tok){TT.on=false;ttsHint("內建朗讀失敗，請確認手機有安裝中文語音")}};speechSynthesis.speak(u)}}
 function ttsRestart(){if(!TT.on)return;TT.tok++;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(TT.au)TT.au.pause();ttsNext()}
 function ttsPause(){if(!TT.on)return;if(TT.mode==="g"&&TT.au){TT.au.paused?TT.au.play():TT.au.pause()}else if(window.speechSynthesis){speechSynthesis.paused?speechSynthesis.resume():speechSynthesis.pause()}}
 function topicView(s){var t=S.topics[V.tab-4];if(!t){V.tab=0;return ""}
@@ -379,8 +389,9 @@ document.addEventListener("change",function(e){
  else if((v=t.getAttribute("data-my"))!==null){var i=a.indexOf(v);if(t.checked&&i<0)a.push(v);if(!t.checked&&i>=0)a.splice(i,1);sv();if(V.tab===2)render()}
  else if((v=t.getAttribute("data-ts"))!==null){S.plans[V.sch][V.plan][+v].s=t.value;sv();render()}
  else if((v=t.getAttribute("data-sn"))!==null){S.plans[V.sch][V.plan][+v].n=t.value;sv()}
- else if(t.getAttribute("data-ttm")!==null){TT.mode=t.value;S.tts={m:TT.mode,r:TT.rate};sv();ttsRestart()}
- else if(t.getAttribute("data-ttr")!==null){TT.rate=+t.value;S.tts={m:TT.mode,r:TT.rate};sv();ttsRestart()}
+ else if(t.getAttribute("data-ttm")!==null){TT.mode=t.value;S.tts={m:TT.mode,r:TT.rate,v:TT.voice};sv();ttsRestart()}
+ else if(t.getAttribute("data-ttr")!==null){TT.rate=+t.value;S.tts={m:TT.mode,r:TT.rate,v:TT.voice};sv();ttsRestart()}
+ else if(t.getAttribute("data-ttv")!==null){TT.voice=t.value;S.tts={m:TT.mode,r:TT.rate,v:TT.voice};sv();ttsRestart()}
 });
 setInterval(function(){
  if(!S.auto||!S.act)return;
