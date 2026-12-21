@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#1668c8">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#10151c">
+<meta name="description" content="每日修學與八一修法課表、經論連結及修行計時工具">
 <title>每日修學 · 八一修法</title>
 <meta name="copyright" content="© 2026 五會念佛及本師512悲願 版權所有">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231668c8'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='white'%3E佛%3C/text%3E%3C/svg%3E">
@@ -66,7 +69,7 @@ a{color:var(--hd)}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-21.1";
+var APP_VERSION="2026-12-21.3";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
@@ -89,13 +92,13 @@ var U=function(i){return "https://youtu.be/"+i};
 var PRE={jing:{"早課":U("MuxxS5RTAnc"),"大乘無量壽經（中本華嚴圓密頓教法本）":U("5_LAmn5rnms"),"佛說阿彌陀經":U("NdxYt8TMdZ4"),"淨修捷要":U("tMa5vzjDbPY"),"五會地鐘念佛":U("C42XRGIt1VU"),"普賢行願品":U("IuhbitiOxEE"),"單日晚課":U("U0wsAZEC2m0"),"雙日晚課":U("U0wsAZEC2m0")},hua:{"普賢行願品":U("IuhbitiOxEE")}};
 var JING=[{s:"04:00",n:"早課"},{s:"05:00",n:"大乘無量壽經（中本華嚴圓密頓教法本）"},{s:"06:00",n:"佛說阿彌陀經"},{s:"08:00",n:"五會地鐘念佛"},{s:"12:00",n:"普賢行願品"},{s:"19:00",n:"單日晚課"},{s:"19:00",n:"雙日晚課"},{s:"20:00",n:"五會地鐘念佛"}];
 var S={};try{S=JSON.parse(localStorage.getItem("z9"))||{}}catch(e){}
-["lib","plans","cust","add","pick","my","txt","tp"].forEach(function(k){S[k]=S[k]||{}});
+["lib","plans","cust","add","pick","my","txt","tp","urlCount"].forEach(function(k){S[k]=S[k]||{}});
 function initS(s){
  CAT.forEach(function(c){s[c[0]]=s[c[0]]||[]});
  S.lib[s.id]=S.lib[s.id]||{};Object.keys(PRE[s.id]||{}).forEach(function(k){if(S.lib[s.id][k]===undefined)S.lib[s.id][k]=PRE[s.id][k]});
  if(!S.plans[s.id])S.plans[s.id]={};
  PLANS.forEach(function(p){if(!S.plans[s.id][p])S.plans[s.id][p]=(s.id==="jing"&&p==="一般")?JSON.parse(JSON.stringify(JING)):[]});
- S.add[s.id]=S.add[s.id]||{};S.pick[s.id]=S.pick[s.id]||{};S.tp[s.id]=S.tp[s.id]||{};
+ S.add[s.id]=S.add[s.id]||{};S.pick[s.id]=S.pick[s.id]||{};S.tp[s.id]=S.tp[s.id]||{};S.urlCount[s.id]=S.urlCount[s.id]||{};
  if(!S.cust[s.id])S.cust[s.id]=s.id==="jing"?["五會地鐘念佛"]:[];
  if(!S.my[s.id])S.my[s.id]=s.id==="jing"?["大乘無量壽經（中本華嚴圓密頓教法本）","佛說阿彌陀經","普賢行願品","淨修捷要"]:[];
 }
@@ -167,6 +170,7 @@ function applyD(D){
   var L=S.lib[sid];if(L[a]!==undefined){if(L[b]===undefined)L[b]=L[a];delete L[a]}
   var T=S.txt[sid];if(T&&T[a]!==undefined){if(T[b]===undefined)T[b]=T[a];delete T[a]}
   [S.my[sid],S.cust[sid]].forEach(function(ar){if(!ar)return;var i=ar.indexOf(a);if(i>=0){if(ar.indexOf(b)>=0)ar.splice(i,1);else ar[i]=b}});
+  if(S.urlCount[sid]&&S.urlCount[sid][a]!==undefined){if(S.urlCount[sid][b]===undefined)S.urlCount[sid][b]=S.urlCount[sid][a];delete S.urlCount[sid][a]}
   each(S.plans[sid],function(p,arr){arr.forEach(function(e){if(e.n===a)e.n=b})});
   each(S.pick[sid],function(c,v){if(v===a)S.pick[sid][c]=b});
   each(S.add[sid],function(c,ar){var i=ar.indexOf(a);if(i>=0)ar[i]=b})})});
@@ -180,14 +184,28 @@ function applyD(D){
  each(D.plans,function(sid,pp){if(!S.plans[sid])return;each(pp,function(p,arr){var k="p|"+sid+"|"+p;if(!S.once[k]){S.once[k]=1;if(S.plans[sid][p]&&!S.plans[sid][p].length)S.plans[sid][p]=JSON.parse(JSON.stringify(arr))}})});
 }
 function loadD(btn){
- return fetch("defaults.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(D){
+ var controller=typeof AbortController==="undefined"?null:new AbortController(),timer=null;
+ if(controller)timer=setTimeout(function(){controller.abort()},8000);
+ return fetch("defaults.json?t="+Date.now(),{cache:"no-store",headers:{"Accept":"application/json"},signal:controller?controller.signal:undefined}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(D){
+  if(!D||typeof D!=="object"||!Array.isArray(D.schools)||!D.links||typeof D.links!=="object")throw new Error("defaults 格式錯誤");
   var ch=D.version!==S.dver;applyD(D);S.dver=D.version||S.dver;sv();
   if(btn)UP2="資料：已更新為 "+S.dver+"（你改過的連結和經本不會被蓋掉）";
   if(ch)render();if(btn)u2(UP2);
- }).catch(function(){if(btn)u2("資料：無法讀取 defaults.json（請確認已上傳，且是從 GitHub 網址開啟）")})}
+ }).catch(function(er){if(btn)u2(er&&er.name==="AbortError"?"資料：讀取 defaults.json 逾時，請稍後再試":"資料：無法讀取 defaults.json（請確認已上傳，且是從 GitHub 網址開啟）")}).finally(function(){if(timer)clearTimeout(timer)})}
 var TOP0=[{id:"li",n:"理明",h:"多聽正法講經"},{id:"xin",n:"信深",h:"六信：自、他、理、事、因、果"},{id:"yuan",n:"願切",h:"四弘誓願、普賢十願，願無盡"},{id:"xing",n:"行專",h:""}];
 var PLY={},TT={q:[],i:0,on:false,tok:0,au:null,name:"",mode:(S.tts&&S.tts.m)||"d",rate:(S.tts&&S.tts.r)||1};
 function urls(v){return String(v||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)}
+function urlEditor(sid,n){
+ var values=urls(S.lib[sid][n]||""),counts=S.urlCount[sid],count=Math.max(1,values.length,Number(counts[n])||0),h="";
+ counts[n]=count;
+ for(var i=0;i<count;i++)h+='<div class="pr"><input class="in" type="text" inputmode="url" autocomplete="url" autocapitalize="off" placeholder="音頻／影片網址'+(i?" "+(i+1):"")+'" data-url-field="'+i+'" data-url-name="'+esc(n)+'" value="'+esc(values[i]||"")+'">'+(i?'<button class="b" data-url-remove="'+i+'" aria-label="刪除第 '+(i+1)+' 個網址">刪除</button>':'')+'</div>';
+ return h+'<button class="b sm" data-url-add="1"'+(count>=3?' disabled':'')+'>＋ 增加網址</button>'+(count>=3?'<span class="g">最多 3 個網址；請先刪除一欄再新增</span>':'')
+}
+function saveUrlFields(card,sid,n){
+ var fields=card.querySelectorAll("[data-url-field]"),values=[];
+ Array.prototype.forEach.call(fields,function(field){values.push(field.value.trim())});
+ S.lib[sid][n]=values.join("\n");S.urlCount[sid][n]=values.length;sv()
+}
 function circ(n){return n<=20?String.fromCharCode(0x2460+n-1):n+"."}
 function applyTop(a){(a||[]).forEach(function(x){var k="t|"+x.id;if(S.once[k])return;S.once[k]=1;if(!S.topics.some(function(y){return y.id===x.id}))S.topics.push({id:x.id,n:x.n,h:x.h||""})})}
 function chunks(t,max){var ps=t.replace(/\r/g,"").split(/([。！？；：\n])/),out=[],b="",r=[];
@@ -232,8 +250,8 @@ function play(sid,n,ix){ttsStop(1);PLY={sid:sid,n:n};
  else if(/\.(mp3|m4a|wav|ogg|aac|flac)(\?|$)/i.test(u))h+='<audio controls autoplay src="'+esc(u)+'"></audio>';
  else h+='<a href="'+esc(u)+'" target="_blank" rel="noopener">開啟連結</a>';
  pl.innerHTML=h;pl.hidden=false}
-function row(sid,n,chk,tid){var u=S.lib[sid][n]||"",tx=(S.txt[sid]||{})[n]||"",ht=tx.trim()&&tx.trim().indexOf("http")!==0;
- return '<div class="r"><div class="rt"><b>'+esc(n)+'</b>'+(ok(n,new Date())?'':'<i class="g">今日不適用</i>')+''+(ht?'<button class="b" data-tts="'+esc(n)+'">🔊</button>':'')+'<button class="b" data-r="'+esc(n)+'">📖</button><button class="b" data-p="'+esc(n)+'">▶</button>'+(tid?'<button class="b" data-tdel="'+tid+'|'+esc(n)+'">✕</button>':'')+'</div><textarea class="in" rows="2" placeholder="音頻／影片網址（可多個，一行一個）" data-u="'+esc(n)+'">'+esc(u)+'</textarea><textarea class="in" rows="2" placeholder="經本：貼上網址或經文文字" data-t="'+esc(n)+'">'+esc((S.txt[sid]||{})[n]||"")+'</textarea>'+(chk?'<label class="g"><input type="checkbox" data-my="'+esc(n)+'"'+(S.my[sid].indexOf(n)>=0?' checked':'')+'> 加入我的功課</label>':'')+'</div>'}
+function row(sid,n,chk,tid,multiUrl){var u=S.lib[sid][n]||"",tx=(S.txt[sid]||{})[n]||"",ht=tx.trim()&&tx.trim().indexOf("http")!==0;
+ return '<div class="r"><div class="rt"><b>'+esc(n)+'</b>'+(ok(n,new Date())?'':'<i class="g">今日不適用</i>')+''+(ht?'<button class="b" data-tts="'+esc(n)+'">🔊</button>':'')+'<button class="b" data-r="'+esc(n)+'">📖</button><button class="b" data-p="'+esc(n)+'">▶</button>'+(tid?'<button class="b" data-tdel="'+tid+'|'+esc(n)+'">✕</button>':'')+'</div>'+(multiUrl?urlEditor(sid,n):'<textarea class="in" rows="2" placeholder="音頻／影片網址（可多個，一行一個）" data-u="'+esc(n)+'">'+esc(u)+'</textarea>')+'<textarea class="in" rows="2" placeholder="經本：貼上網址或經文文字" data-t="'+esc(n)+'">'+esc((S.txt[sid]||{})[n]||"")+'</textarea>'+(chk?'<label class="g"><input type="checkbox" data-my="'+esc(n)+'"'+(S.my[sid].indexOf(n)>=0?' checked':'')+'> 加入我的功課</label>':'')+'</div>'}
 function addRow(){var h='<div class="pr"><select id="ac" class="in" style="flex:none;width:92px">';
  CAT.concat([["g","功課"]]).forEach(function(c){h+='<option value="'+c[0]+'">'+c[1].replace("一","")+'</option>'});
  return h+'</select><input id="cn" class="in" placeholder="新增項目名稱"><button class="b" data-cadd="1">＋</button></div>'}
@@ -260,7 +278,7 @@ function school(s){
   h+=addRow();
   h+=manage(s);
  }else if(V.tab===1){
-  [["j","經"],["l","論"],["y","要"]].forEach(function(c){var o=cands(s,c[0]);h+='<div class="sec">'+c[1]+'</div>';if(!o.length)h+='<div class="hint">（尚無，可在下方新增）</div>';o.forEach(function(n){h+=row(s.id,n,1)})});
+  [["j","經"],["l","論"],["y","要"]].forEach(function(c){var o=cands(s,c[0]);h+='<div class="sec">'+c[1]+'</div>';if(!o.length)h+='<div class="hint">（尚無，可在下方新增）</div>';o.forEach(function(n){h+=row(s.id,n,1,null,true)})});
   h+=addRow();
  }else if(V.tab===2){
   h+='<div class="hint">行者自選功課：可在「經典」勾選加入，或直接新增</div><div class="sec">我的功課</div>';
@@ -294,7 +312,9 @@ function render(){
 function g(e,k){var x=e.target.closest("["+k+"]");return x?x.getAttribute(k):null}
 document.addEventListener("click",function(e){
  var v;
- if((v=g(e,"data-s"))!==null){V.sch=v;V.tab=0;render()}
+ if((v=g(e,"data-url-add"))!==null){var card=e.target.closest(".r"),field=card&&card.querySelector("[data-url-field]"),name=field&&field.getAttribute("data-url-name");if(card&&name){saveUrlFields(card,V.sch,name);if(S.urlCount[V.sch][name]<3){S.urlCount[V.sch][name]++;sv();render()}}}
+ else if((v=g(e,"data-url-remove"))!==null){var card2=e.target.closest(".r"),field2=card2&&card2.querySelector("[data-url-field]"),name2=field2&&field2.getAttribute("data-url-name"),index=+v;if(card2&&name2&&index>0){saveUrlFields(card2,V.sch,name2);var values=String(S.lib[V.sch][name2]||"").split(/\r?\n/).map(function(x){return x.trim()});values.splice(index,1);S.lib[V.sch][name2]=values.join("\n");S.urlCount[V.sch][name2]=Math.max(1,S.urlCount[V.sch][name2]-1);sv();render()}}
+ else if((v=g(e,"data-s"))!==null){V.sch=v;V.tab=0;render()}
  else if(e.target.id==="bk"){V.sch=null;render()}
  else if(e.target.id==="sv"){if(document.activeElement)document.activeElement.blur();sv();var sb=e.target;sb.textContent="已存檔 ✓";setTimeout(function(){sb.textContent="存檔"},1500)}
  else if((v=g(e,"data-r"))!==null)read(v);
@@ -326,7 +346,7 @@ document.addEventListener("click",function(e){
  else if(g(e,"data-ren")!==null){var rn=$("rn").value.trim();if(rn){S.custom[V.sch].n=rn;sv();render()}}
  else if(g(e,"data-del2")!==null){V.del=V.sch;render()}
  else if(g(e,"data-dno")!==null){V.del=null;render()}
- else if(g(e,"data-dyes")!==null){var did=V.sch;S.order=S.order.filter(function(k){return k!==did});if(S.custom[did]){delete S.custom[did];["lib","plans","cust","add","pick","my","txt","tp"].forEach(function(k){delete S[k][did]})}if(S.act&&S.act.sch===did)S.act=null;V.sch=null;V.del=null;sv();render()}
+ else if(g(e,"data-dyes")!==null){var did=V.sch;S.order=S.order.filter(function(k){return k!==did});if(S.custom[did]){delete S.custom[did];["lib","plans","cust","add","pick","my","txt","tp","urlCount"].forEach(function(k){delete S[k][did]})}if(S.act&&S.act.sch===did)S.act=null;V.sch=null;V.del=null;sv();render()}
  else if(g(e,"data-aw")!==null){if(S.tm.cur.mode!=="use")sw("use");$("ov").hidden=true;render()}
  else if(g(e,"data-tr")!==null){sw("rest");$("ov").hidden=true;render()}
  else if(g(e,"data-te")!==null){sw("idle");$("ov").hidden=true;render()}
@@ -348,7 +368,8 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("change",function(e){
  var v,t=e.target,a=S.my[V.sch];
- if((v=t.getAttribute("data-u"))!==null){S.lib[V.sch][v]=t.value.trim();sv()}
+ if((v=t.getAttribute("data-url-field"))!==null){var card=t.closest(".r"),name=t.getAttribute("data-url-name");if(card&&name)saveUrlFields(card,V.sch,name)}
+ else if((v=t.getAttribute("data-u"))!==null){S.lib[V.sch][v]=t.value.trim();sv()}
  else if((v=t.getAttribute("data-t"))!==null){(S.txt[V.sch]=S.txt[V.sch]||{})[v]=t.value;sv()}
  else if((v=t.getAttribute("data-pk"))!==null){S.pick[V.sch][v]=t.value;sv();render()}
  else if((v=t.getAttribute("data-my"))!==null){var i=a.indexOf(v);if(t.checked&&i<0)a.push(v);if(!t.checked&&i>=0)a.splice(i,1);sv();if(V.tab===2)render()}
