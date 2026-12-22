@@ -1,6 +1,6 @@
 {
   "_說明": "這是預設資料檔。version 改一個新字串，朋友按「檢查更新」就會拿到。schools 裡 j=經 l=論 y=要 s=師 b=本尊 z=咒 x=行門；links=各宗的音頻/影片連結；texts=經本(網址或經文)；my=預設加入「我的功課」；cust=預設自訂課誦；plans=預設日課表。朋友自己改過的連結不會被覆蓋。 order=首頁宗派順序（最多10個），要重新套用順序時把 orderv 改成新的字串。 oldlinks=舊連結清單：朋友目前的連結若等於清單裡的舊連結（代表沒改過），就換成 links 裡的新連結；朋友自己改過的不動。 renames=改名對照：把朋友手機裡舊名稱的連結、經本、我的功課、日課表自動改成新名稱（只做一次）。 topics=主題分頁（id、n=名稱、h=說明），朋友可自己再新增；topicItems=各宗各主題的預設項目，例如 {\"jing\":{\"li\":[\"某某講經\"]}}。links 的值可以是一個網址，或多個網址的清單，例如 [\"網址1\",\"網址2\"]。",
-  "version": "2026-12-22.5",
+  "version": "2026-12-22.6",
   "schools": [
     {
       "id": "hua",
@@ -139,7 +139,8 @@
         "心經",
         "楞伽經",
         "六祖壇經",
-        "金剛經"
+        "金剛經",
+        "大佛頂首楞嚴經 (The Great Buddha-Crown Surangama Sutra"
       ],
       "l": [
         "從容錄",
@@ -229,7 +230,14 @@
     },
     "chan": {
       "從容錄": "https://youtu.be/pFBbRgu_0fg\nhttps://youtu.be/Y3dMt1zybl8\nhttps://youtu.be/b4ny87NPZkY",
-      "碧巖錄": "https://youtu.be/zw5H_Jm46fw\nhttps://youtu.be/74JLBw0zRbM"
+      "碧巖錄": "https://youtu.be/zw5H_Jm46fw\nhttps://youtu.be/74JLBw0zRbM",
+      "楞伽經 - Lankavatara Sutra（甘台榮）": "https://youtu.be/c-Sjp9FWFeQ?si=2On1HTNWP_pyms7N",
+      "大佛頂首楞嚴經 (The Great Buddha-Crown Surangama Sutra": "https://youtu.be/LOqf6pio3wA?si=HTej-6DOZJmms-5Y\nhttps://youtu.be/LOqf6pio3wA?si=HTej-6DOZJmms-5Y\nhttps://youtu.be/HVl2tSSFXmc?si=YZ-UGGPQ0GPooC-r",
+      "證道歌 The Song of Enlightenment": "https://youtu.be/XinIu7FMb7Q?si=1UbAPnJlax7Fyv4J",
+      "心經": "https://youtu.be/aNivwNmjv0k?si=3aOUQxKUEZe5UGNY",
+      "楞伽經": "https://youtu.be/MJN2yiKFuMA?si=TipCdalDWyHVVsKP\nhttps://youtu.be/VI8ZxUiOsvA?si=2_joTnY_p9m7RX0q\nhttps://youtu.be/fgjRg5vLo1k?si=dRBZtQYJULyd3kyJ",
+      "六祖壇經": "https://youtu.be/U2xEHyWOCnM?si=HG2FcCV6kF_ChnQL\nhttps://youtu.be/7OGgoAn60aA?si=UsRbYpXF7y_KNSaQ\nhttps://youtu.be/7OGgoAn60aA?si=UsRbYpXF7y_KNSaQ",
+      "金剛經": "https://youtu.be/Dzsa349moIo?si=KpTKPum1ZTUo5cmj"
     },
     "san": {},
     "fa": {},
