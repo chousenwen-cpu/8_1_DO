@@ -1,6 +1,6 @@
 {
  "_說明": "這是預設資料檔。version 改一個新字串，朋友按「檢查更新」就會拿到。schools 裡 j=經 l=論 y=要 s=師 b=本尊 z=咒 x=行門；links=各宗的音頻/影片連結；texts=經本(網址或經文)；my=預設加入「我的功課」；cust=預設自訂課誦；plans=預設日課表。朋友自己改過的連結不會被覆蓋。 order=首頁宗派順序（最多10個），要重新套用順序時把 orderv 改成新的字串。 oldlinks=舊連結清單：朋友目前的連結若等於清單裡的舊連結（代表沒改過），就換成 links 裡的新連結；朋友自己改過的不動。 renames=改名對照：把朋友手機裡舊名稱的連結、經本、我的功課、日課表自動改成新名稱（只做一次）。 topics=主題分頁（id、n=名稱、h=說明），朋友可自己再新增；topicItems=各宗各主題的預設項目，例如 {\"jing\":{\"li\":[\"某某講經\"]}}。links 的值可以是一個網址，或多個網址的清單，例如 [\"網址1\",\"網址2\"]。",
- "version": "2026-12-21.7",
+ "version": "2026-12-22.1",
  "schools": [
   {
    "id": "hua",
@@ -207,7 +207,7 @@
   },
   "hua": {
    "普賢行願品": "https://youtu.be/IuhbitiOxEE",
-   "妄盡還源觀": "https://chousenwen-cpu.github.io/myapp/",
+   "妄盡還源觀": "https://chousenwen-cpu.github.io/myapp/\nhttps://youtu.be/z2X2MXE6l0A?si=RJIQlQk3k7pDcIaC",
    "華嚴字母 - 上自下誠大和尚梵唄": "https://youtu.be/iRrVAqf1X4g?si=9K35SCqZZiokkCuC"
   },
   "ci": {
@@ -217,6 +217,10 @@
    "悲華經（本師512悲願志業439-512）": "https://youtu.be/NTPL-vdSam0",
    "佛陀（電視劇）-28": "https://www.facebook.com/share/p/1CZZkZfWcD/",
    "佛陀（電視劇）-29": "https://www.facebook.com/share/p/1Vie2ALWc5/"
+  },
+  "chan": {
+   "從容錄": "https://youtu.be/pFBbRgu_0fg\nhttps://youtu.be/Y3dMt1zybl8\nhttps://youtu.be/b4ny87NPZkY",
+   "碧巖錄": "https://youtu.be/zw5H_Jm46fw\nhttps://youtu.be/74JLBw0zRbM"
   }
  },
  "texts": {
@@ -295,23 +299,41 @@
     "https://youtu.be/1J9EhWLZNdA",
     "https://youtu.be/1J9EhWLZNdA?si=H6Usvi7fHjoIPa8v"
    ],
-   "寶王三昧懺（夏蓮居編）": ["https://youtu.be/lrbZ8rDEIo4"],
-   "觀自在菩薩章": ["https://youtu.be/0L8Kl35fC04"],
-   "往生論（無量壽經優波提舍）": ["https://youtu.be/wWQS_RJTH44"],
-   "觀世音菩薩發願文": ["https://youtu.be/S1xtb9-29aw"],
-   "大勢至菩薩念佛圓通章": ["https://youtu.be/Lb2K21yY7Z4"],
-   "觀無量壽經": ["https://youtu.be/5thrMV19UtM"]
+   "寶王三昧懺（夏蓮居編）": [
+    "https://youtu.be/lrbZ8rDEIo4"
+   ],
+   "觀自在菩薩章": [
+    "https://youtu.be/0L8Kl35fC04"
+   ],
+   "往生論（無量壽經優波提舍）": [
+    "https://youtu.be/wWQS_RJTH44"
+   ],
+   "觀世音菩薩發願文": [
+    "https://youtu.be/S1xtb9-29aw"
+   ],
+   "大勢至菩薩念佛圓通章": [
+    "https://youtu.be/Lb2K21yY7Z4"
+   ],
+   "觀無量壽經": [
+    "https://youtu.be/5thrMV19UtM"
+   ]
   },
   "hua": {
-   "華嚴字母 - 上自下誠大和尚梵唄": ["https://youtu.be/iRrVAqf1X4g"]
+   "華嚴字母 - 上自下誠大和尚梵唄": [
+    "https://youtu.be/iRrVAqf1X4g"
+   ]
   }
  },
  "removeItems": {
   "jing": {
-   "y": ["觀自在菩薩章"]
+   "y": [
+    "觀自在菩薩章"
+   ]
   },
   "ci": {
-   "j": ["佛陀（電視劇）-28"]
+   "j": [
+    "佛陀（電視劇）-28"
+   ]
   }
  },
  "renames": {
@@ -355,5 +377,16 @@
    "h": ""
   }
  ],
- "topicItems": {}
+ "topicItems": {
+  "hua": {
+   "li": [
+    "妄盡還源觀(甘台榮居士講)"
+   ]
+  },
+  "ci": {
+   "li": [
+    "無量義經 (The Sutra of Innumerable Meanings)甘台榮"
+   ]
+  }
+ }
 }
