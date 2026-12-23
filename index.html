@@ -15,17 +15,17 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#1a222d;--ink:#e6edf5;--mute:#8e9bab;--hd:#2a6fc4;--acc:#e8963f;--line:#2b3644;--fill:#232d3a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#10151c;--card:#1a222d;--ink:#e6edf5;--mute:#8e9bab;--hd:#2a6fc4;--acc:#e8963f;--line:#2b3644;--fill:#232d3a;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.55}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;line-height:1.55}
 #ph{max-width:440px;min-height:100vh;margin:0 auto;display:flex;flex-direction:column}
 .hd{background:var(--hd);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-.hd span{font-weight:700;font-size:17px}
-.hd button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
+.hd span{font-weight:700;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:16px;min-height:48px;cursor:pointer}
 #v{flex:1;padding:12px 14px 80px}
 .sec{color:var(--acc);font-weight:700;margin:14px 0 8px}
-.hint{color:var(--mute);font-size:13px;margin:8px 0}
+.hint{color:var(--mute);font-size:15px;margin:8px 0}
 .g8{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:2px}
-.cd b{font-size:19px}.cd span{font-size:13px;color:var(--mute)}
+.cd b{font-size:20px}.cd span{font-size:15px;color:var(--mute)}
 .tk{height:120px;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 12px;text-align:center}
 .tk div{animation:up 18s linear infinite}
 .tk p{margin:0;padding:4px 0;font-size:15px}.tk p:first-child{color:var(--acc);font-weight:700}
@@ -34,13 +34,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","
 .card,.r{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
 .rt,.pr{display:flex;align-items:center;gap:8px}
 .rt b{flex:1}.rt b.lb{flex:none;min-width:62px}.fl{flex:1}.tm{color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums;min-width:48px}
-.g{color:var(--mute);font-size:12px;font-style:normal}
-.in,.tt{background:var(--fill);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;width:100%;min-width:0}
+.g{color:var(--mute);font-size:14px;font-style:normal}
+.in,.tt{background:var(--fill);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;min-height:48px;width:100%;min-width:0}
 .tt{width:104px;flex:none}.r>.in{margin-top:6px}.pr{margin:8px 0}
-.b{background:var(--fill);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font:inherit;cursor:pointer;flex:none}
-.pb{display:block;width:100%;background:var(--fill);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;margin:8px 0;cursor:pointer}
-.seg,.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.seg button,.chips button{flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 2px;font:inherit;font-size:14px;cursor:pointer}
+.b{background:var(--fill);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:inherit;min-height:48px;cursor:pointer;flex:none}
+.pb{display:block;width:100%;background:var(--fill);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;min-height:48px;margin:8px 0;cursor:pointer}
+.seg{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scroll-snap-type:x proximity;margin:6px -14px;padding:4px 14px 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.seg button,.chips button{flex:0 0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font:inherit;font-size:16px;min-height:48px;cursor:pointer}
+.seg button{scroll-snap-align:center}
 .seg .on,.chips .on{background:var(--hd);color:#fff;border-color:var(--hd)}
 #dock{position:sticky;bottom:0;z-index:6;background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
 #pl,#rd{border-top:2px solid var(--hd);padding:8px 12px}
@@ -49,27 +51,34 @@ textarea.in{resize:vertical}
 .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 #pl iframe,#pl video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
 #pl audio{width:100%}
-#chip{position:fixed;top:58px;right:max(10px,calc(50% - 210px));background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:13px;z-index:7;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
+#chip{position:fixed;top:58px;right:max(10px,calc(50% - 210px));background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:15px;z-index:7;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
+#focusFloat{position:fixed;right:max(12px,calc(50% - 208px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:12;border:0;border-radius:24px;padding:10px 16px;background:var(--hd);color:#fff;font:inherit;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#focusNotice{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(92vw,420px);padding:12px 16px;border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,.25);font-size:16px;z-index:13}
+#focusNotice[hidden],#focusFloat[hidden]{display:none}
+body.focus-mode #ph{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+body.focus-mode #v{overflow-y:auto;overscroll-behavior-y:contain}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4f9a4a;margin-right:6px;animation:br 2s ease-in-out infinite}
 @keyframes br{50%{opacity:.25}}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
 #ov[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
-.b.on{background:var(--hd);color:#fff;border-color:var(--hd)}.b.sm{padding:4px 10px;font-size:13px}
+.b.on{background:var(--hd);color:#fff;border-color:var(--hd)}.b.sm{padding:6px 10px;font-size:15px}
 a{color:var(--hd)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (max-width:360px){.hd{gap:6px;padding:8px}.hd button{padding:6px 8px;font-size:15px}}
 </style>
 </head>
 <body>
 <div id="ph">
-<div class="hd"><button id="bk" hidden>‹ 返回</button><span id="ttl">每日修學</span><button id="sv" style="margin-left:auto">存檔</button></div>
+<div class="hd"><button id="bk" hidden>‹ 返回</button><span id="ttl">每日修學</span><button id="focusToggle" type="button" aria-pressed="false" title="開啟全螢幕專注模式">專注</button><button id="sv">存檔</button></div>
 <div id="v"></div>
 <div id="dock"><div id="rd" hidden></div><div id="pl" hidden></div></div>
 </div>
-<div id="chip" data-chip="1" hidden></div><div id="ov" hidden></div>
+<div id="chip" data-chip="1" hidden></div><button id="focusFloat" type="button" data-focus-exit="1" hidden>退出專注</button><div id="focusNotice" role="status" aria-live="polite" hidden></div><div id="ov" hidden></div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-23.1";
+var APP_VERSION="2026-12-23.2";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
@@ -105,8 +114,15 @@ function initS(s){
 SCH.forEach(initS);
 S.custom=S.custom||{};S.order=S.order||SCH.map(function(s){return s.id});S.topics=S.topics||[];
 Object.keys(S.custom).forEach(function(k){initS(S.custom[k])});
-var V={sch:null,tab:0,plan:"一般"},fired={},BK_KEY="z9_backup_base";
+var V={sch:null,tab:0,plan:"一般"},fired={},BK_KEY="z9_backup_base",FOCUS=false,FWL=null,focusNoticeTimer=null,touchStart=null;
 function sv(){try{localStorage.setItem("z9",JSON.stringify(S))}catch(e){}}
+function focusNotice(message){var n=$("focusNotice");n.textContent=message;n.hidden=false;if(focusNoticeTimer)clearTimeout(focusNoticeTimer);focusNoticeTimer=setTimeout(function(){n.hidden=true},9000)}
+function focusWakeLock(on){if(!on){if(FWL){FWL.release();FWL=null}return}if(!navigator.wakeLock||FWL)return;try{navigator.wakeLock.request("screen").then(function(l){if(!FOCUS){l.release();return}FWL=l;l.addEventListener("release",function(){if(FWL===l)FWL=null})}).catch(function(){focusNotice("專注模式已開啟，但瀏覽器未允許保持螢幕常亮。")})}catch(e){focusNotice("專注模式已開啟，但瀏覽器未允許保持螢幕常亮。")}}
+function setFocus(on){FOCUS=on;document.body.classList.toggle("focus-mode",on);$("focusFloat").hidden=!on;$("focusToggle").setAttribute("aria-pressed",on?"true":"false");$("focusToggle").textContent=on?"專注中":"專注";$("focusToggle").title=on?"退出全螢幕專注模式":"開啟全螢幕專注模式";focusWakeLock(on)}
+function enterFocus(){if(FOCUS){exitFocus();return}setFocus(true);focusNotice("專注模式已開啟。網站無法關閉手機系統通知；如需勿擾，請使用手機的勿擾設定。");if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(function(){if(!FOCUS&&document.fullscreenElement)document.exitFullscreen()}).catch(function(){focusNotice("無法啟用瀏覽器全螢幕；已改用頁面專注模式。手機系統通知仍需另行設定勿擾。")});else focusNotice("此瀏覽器不支援全螢幕；已改用頁面專注模式。手機系統通知仍需另行設定勿擾。")}
+function exitFocus(){if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){focusNotice("無法退出瀏覽器全螢幕，請使用瀏覽器的返回或全螢幕控制。")});setFocus(false)}
+function tabCount(){return 5+S.topics.length}
+function changeTab(delta){if(!V.sch)return;V.tab=(V.tab+delta+tabCount())%tabCount();render()}
 function cloneState(o){return JSON.parse(JSON.stringify(o))}
 function isRecord(o){return !!o&&typeof o==="object"&&!Array.isArray(o)}
 function backupDiff(a,b,path,out){
@@ -195,7 +211,7 @@ function tmBoot(){S.tm=S.tm||{};S.tm.days=S.tm.days||{};S.tm.settled=S.tm.settle
  if(c.mode==="use"&&n-c.last>20000){var t=n-c.last;sw("away",c.last);sw("unaware",n);showOv(t)}
  else if(c.mode==="away"){var t2=n-c.t0;sw("unaware",n);showOv(t2)}
  else if(c.mode==="unaware")showOv(0);
- document.addEventListener("visibilitychange",function(){var c=S.tm.cur;
+ document.addEventListener("visibilitychange",function(){var c=S.tm.cur;if(!document.hidden&&FOCUS)focusWakeLock(true);
   if(document.hidden){var me=document.querySelector("#pl audio,#pl video");if(c.mode==="use"&&!(me&&!me.paused)&&!TT.on)sw("away")}
   else if(c.mode==="away"){var t=Date.now()-c.t0;sw("unaware");showOv(t);render()}
   else if(c.mode==="use")wl(true)});
@@ -356,9 +372,9 @@ function sharedView(s){
  return h
 }
 function school(s){
- var h='<div class="seg">';
- ["① 八一修法","② 經典","③ 我的功課","④ 日課表"].forEach(function(t,i){h+='<button class="'+(V.tab===i?"on":"")+'" data-tab="'+i+'">'+t+'</button>'});S.topics.forEach(function(x,i){h+='<button class="'+(V.tab===4+i?"on":"")+'" data-tab="'+(4+i)+'">'+circ(5+i)+' '+esc(x.n)+'</button>'});h+='<button class="'+(V.tab===4+S.topics.length?"on":"")+'" data-tab="'+(4+S.topics.length)+'">共用資料庫</button><button data-ntop="1">＋ 主題</button>';
- h+='</div>';
+ var h='<div class="seg" role="group" aria-label="修學分頁，可左右滑動">';
+ ["① 八一修法","② 經典","③ 我的功課","④ 日課表"].forEach(function(t,i){h+='<button type="button" aria-pressed="'+(V.tab===i)+'" class="'+(V.tab===i?"on":"")+'" data-tab="'+i+'">'+t+'</button>'});S.topics.forEach(function(x,i){h+='<button type="button" aria-pressed="'+(V.tab===4+i)+'" class="'+(V.tab===4+i?"on":"")+'" data-tab="'+(4+i)+'">'+circ(5+i)+' '+esc(x.n)+'</button>'});h+='<button type="button" aria-pressed="'+(V.tab===4+S.topics.length)+'" class="'+(V.tab===4+S.topics.length?"on":"")+'" data-tab="'+(4+S.topics.length)+'">共用資料庫</button><button type="button" data-ntop="1">＋ 主題</button>';
+ h+='</div><div class="hint">上方分頁列可左右滑動；在內容區左右滑動可循環切換分頁。</div>';
  if(V.tab===0){
   h+='<div class="hint">八一修法：各選一項專修；可在下方新增自己的項目</div><div class="r"><div class="rt"><b class="lb">一宗</b><span>'+s.n+'</span></div></div>';
   CAT.forEach(function(c){var o=cands(s,c[0]),p=S.pick[s.id][c[0]]||"";
@@ -396,11 +412,16 @@ function read(n){var t=(S.txt[V.sch]||{})[n]||"",r=$("rd"),h='<div class="ph"><b
 function render(){
  var s=V.sch?sch(V.sch):null;
  $("bk").hidden=!s;$("ttl").textContent=s?s.n+"　"+s.d:"每日修學　八一修法";
- $("v").innerHTML=s?school(s):home()}
+ $("v").innerHTML=s?school(s):home();if(s){var active=$("v").querySelector('[data-tab="'+V.tab+'"]');if(active)active.scrollIntoView({block:"nearest",inline:"center"})}}
 function g(e,k){var x=e.target.closest("["+k+"]");return x?x.getAttribute(k):null}
+document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&FOCUS)setFocus(false)});
+document.addEventListener("touchstart",function(e){var t=e.target;if(!V.sch||!e.touches||e.touches.length!==1||t.closest("button,a,input,textarea,select,summary,.seg")){touchStart=null;return}touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}}, {passive:true});
+document.addEventListener("touchend",function(e){if(!touchStart||!e.changedTouches||!e.changedTouches.length)return;var dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25)changeTab(dx<0?1:-1)}, {passive:true});
 document.addEventListener("click",function(e){
  var v;
- if((v=g(e,"data-url-add"))!==null){var card=e.target.closest(".r"),field=card&&card.querySelector("[data-url-field]"),name=field&&field.getAttribute("data-url-name");if(card&&name){saveUrlFields(card,V.sch,name);if(S.urlCount[V.sch][name]<3){S.urlCount[V.sch][name]++;sv();render()}}}
+ if(e.target.closest("#focusToggle"))enterFocus();
+ else if(g(e,"data-focus-exit")!==null)exitFocus();
+ else if((v=g(e,"data-url-add"))!==null){var card=e.target.closest(".r"),field=card&&card.querySelector("[data-url-field]"),name=field&&field.getAttribute("data-url-name");if(card&&name){saveUrlFields(card,V.sch,name);if(S.urlCount[V.sch][name]<3){S.urlCount[V.sch][name]++;sv();render()}}}
  else if((v=g(e,"data-url-remove"))!==null){var card2=e.target.closest(".r"),field2=card2&&card2.querySelector("[data-url-field]"),name2=field2&&field2.getAttribute("data-url-name"),index=+v;if(card2&&name2&&index>0){saveUrlFields(card2,V.sch,name2);var values=String(S.lib[V.sch][name2]||"").split(/\r?\n/).map(function(x){return x.trim()});values.splice(index,1);S.lib[V.sch][name2]=values.join("\n");S.urlCount[V.sch][name2]=Math.max(1,S.urlCount[V.sch][name2]-1);sv();render()}}
  else if((v=g(e,"data-s"))!==null){V.sch=v;V.tab=0;render()}
  else if(e.target.id==="bk"){V.sch=null;render()}
