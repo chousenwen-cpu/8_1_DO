@@ -1,6 +1,6 @@
 {
   "_說明": "這是預設資料檔。version 改一個新字串，朋友按「檢查更新」就會拿到。schools 裡 j=經 l=論 y=要 s=師 b=本尊 z=咒 x=行門；links=各宗的音頻/影片連結；texts=經本(網址或經文)；my=預設加入「我的功課」；cust=預設自訂課誦；plans=預設日課表。朋友自己改過的連結不會被覆蓋。 order=首頁宗派順序（最多10個），要重新套用順序時把 orderv 改成新的字串。 oldlinks=舊連結清單：朋友目前的連結若等於清單裡的舊連結（代表沒改過），就換成 links 裡的新連結；朋友自己改過的不動。 renames=改名對照：把朋友手機裡舊名稱的連結、經本、我的功課、日課表自動改成新名稱（只做一次）。 topics=主題分頁（id、n=名稱、h=說明），朋友可自己再新增；topicItems=各宗各主題的預設項目，例如 {\"jing\":{\"li\":[\"某某講經\"]}}。links 的值可以是一個網址，或多個網址的清單，例如 [\"網址1\",\"網址2\"]。",
-  "version": "2026-12-22.8",
+  "version": "2026-12-22.10",
   "schools": [
     {
       "id": "hua",
@@ -16,7 +16,12 @@
         "華嚴發菩提心章"
       ],
       "y": [
-        "華嚴字母 - 上自下誠大和尚梵唄"
+        "華嚴字母 - 上自下誠大和尚梵唄",
+        "修華嚴奧旨妄盡還源觀"
+      ],
+      "x": [
+        "妄盡還源觀圖APP",
+        "妄盡還源觀APP"
       ]
     },
     {
@@ -219,9 +224,10 @@
     },
     "hua": {
       "普賢行願品": "https://youtu.be/IuhbitiOxEE",
-      "妄盡還源觀": "https://chousenwen-cpu.github.io/myapp/\nhttps://youtu.be/z2X2MXE6l0A?si=RJIQlQk3k7pDcIaC",
+      "妄盡還源觀": "https://youtu.be/nNhJs6V_Yz0?si=txAkgmU4E-Z1va7W\nhttps://youtu.be/YKsCVcganko?si=g7aFo-0SCJBZ3pAr",
       "華嚴字母 - 上自下誠大和尚梵唄": "https://youtu.be/iRrVAqf1X4g?si=9K35SCqZZiokkCuC",
       "妄盡還源觀(甘台榮居士講)": "https://youtu.be/z2X2MXE6l0A?si=RJIQlQk3k7pDcIaC",
+      "修華嚴奧旨妄盡還源觀": "https://youtu.be/z2X2MXE6l0A?si=RJIQlQk3k7pDcIaC",
       "大方廣佛華嚴經": "https://youtu.be/zXIhVnWruKs?si=pS4tyw3HoRMou78t\nhttps://youtu.be/TvstVRwcSoI?si=d8kQsahLdFmNxnRb\nhttps://youtu.be/MMbU6-SUuGE?si=7493p5TArjlzfn6f",
       "淨行品": "https://youtu.be/sSJOLf7RCn4?si=17hFl60BC_0Isa6t"
     },
@@ -519,6 +525,9 @@
     "hua": {
       "華嚴字母 - 上自下誠大和尚梵唄": [
         "https://youtu.be/iRrVAqf1X4g"
+      ],
+      "妄盡還源觀": [
+        "https://chousenwen-cpu.github.io/myapp/\nhttps://youtu.be/z2X2MXE6l0A?si=RJIQlQk3k7pDcIaC"
       ]
     }
   },
