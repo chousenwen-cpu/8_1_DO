@@ -69,7 +69,7 @@ a{color:var(--hd)}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-21.6";
+var APP_VERSION="2026-12-23.1";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
@@ -105,8 +105,64 @@ function initS(s){
 SCH.forEach(initS);
 S.custom=S.custom||{};S.order=S.order||SCH.map(function(s){return s.id});S.topics=S.topics||[];
 Object.keys(S.custom).forEach(function(k){initS(S.custom[k])});
-var V={sch:null,tab:0,plan:"一般"},fired={};
+var V={sch:null,tab:0,plan:"一般"},fired={},BK_KEY="z9_backup_base";
 function sv(){try{localStorage.setItem("z9",JSON.stringify(S))}catch(e){}}
+function cloneState(o){return JSON.parse(JSON.stringify(o))}
+function isRecord(o){return !!o&&typeof o==="object"&&!Array.isArray(o)}
+function backupDiff(a,b,path,out){
+ if(JSON.stringify(a)===JSON.stringify(b))return;
+ if(isRecord(a)&&isRecord(b)){
+  var keys={};Object.keys(a).concat(Object.keys(b)).forEach(function(k){keys[k]=1});
+  Object.keys(keys).forEach(function(k){
+   if(!Object.prototype.hasOwnProperty.call(b,k))out.push({op:"remove",path:path.concat(k)});
+   else if(!Object.prototype.hasOwnProperty.call(a,k))out.push({op:"set",path:path.concat(k),value:b[k]});
+   else backupDiff(a[k],b[k],path.concat(k),out)
+  });return
+ }
+ out.push({op:"set",path:path,value:b})
+}
+function backupSnapshot(full){
+ var data=cloneState(S),raw=localStorage.getItem(BK_KEY),base;
+ if(full||!raw){
+  localStorage.setItem(BK_KEY,JSON.stringify(data));
+  return {format:"z9-full-v1",data:data}
+ }
+ base=JSON.parse(raw);
+ if(!isRecord(base))throw new Error("備份基準資料格式錯誤，請重新建立完整備份");
+ var changes=[];backupDiff(base,data,[],changes);
+ return {format:"z9-delta-v1",changes:changes}
+}
+function applyBackupChanges(state,changes){
+ changes.forEach(function(c){
+  if(!c||!Array.isArray(c.path)||!c.path.length||(c.op!=="set"&&c.op!=="remove")||
+   c.path.some(function(k){return typeof k!=="string"||!k||k==="__proto__"||k==="prototype"||k==="constructor"}))
+   throw new Error("差異備份格式錯誤");
+  var parent=state;
+  for(var i=0;i<c.path.length-1;i++){
+   var key=c.path[i];
+   if(parent[key]===undefined&&c.op==="set")parent[key]={};
+   if(!isRecord(parent[key])){if(c.op==="remove")return;throw new Error("差異備份路徑無效")}
+   parent=parent[key]
+  }
+  var last=c.path[c.path.length-1];
+  if(c.op==="remove")delete parent[last];
+  else parent[last]=c.value
+ });return state
+}
+function validBackupState(o){return isRecord(o)&&isRecord(o.lib)&&isRecord(o.plans)}
+function seedCatalog(){
+ S.catalog=Array.isArray(S.catalog)?S.catalog.filter(function(x){return x&&typeof x.c==="string"&&typeof x.n==="string"&&CAT.some(function(c){return c[0]===x.c})}):[];
+ SCH.forEach(function(s){CAT.forEach(function(c){
+  (s[c[0]]||[]).forEach(function(n){
+   var item=null;
+   for(var i=0;i<S.catalog.length;i++)if(S.catalog[i]&&S.catalog[i].c===c[0]&&S.catalog[i].n===n){item=S.catalog[i];break}
+   if(!item){item={c:c[0],n:n};S.catalog.push(item)}
+   var u=(S.lib[s.id]||{})[n],t=(S.txt[s.id]||{})[n];
+   if(item.lib===undefined&&u!==undefined)item.lib=u;
+   if(item.txt===undefined&&t!==undefined)item.txt=t
+  })
+ })})
+}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sch(id){return SCH.filter(function(x){return x.id===id})[0]||S.custom[id]}
 function schools(){return S.order.map(sch).filter(Boolean)}
@@ -186,6 +242,7 @@ function applyD(D){
  each(D.my,function(sid,a){if(!S.my[sid])return;a.forEach(function(n){var k="m|"+sid+"|"+n;if(!S.once[k]){S.once[k]=1;if(S.my[sid].indexOf(n)<0)S.my[sid].push(n)}})});
  each(D.cust,function(sid,a){if(!S.cust[sid])return;a.forEach(function(n){var k="c|"+sid+"|"+n;if(!S.once[k]){S.once[k]=1;if(S.cust[sid].indexOf(n)<0)S.cust[sid].push(n)}})});
  each(D.plans,function(sid,pp){if(!S.plans[sid])return;each(pp,function(p,arr){var k="p|"+sid+"|"+p;if(!S.once[k]){S.once[k]=1;if(S.plans[sid][p]&&!S.plans[sid][p].length)S.plans[sid][p]=JSON.parse(JSON.stringify(arr))}})});
+ seedCatalog();
 }
 function loadD(btn){
  var controller=typeof AbortController==="undefined"?null:new AbortController(),timer=null;
@@ -280,10 +337,27 @@ function home(){
   if(!any)h+='<div class="hint">今天沒有排入課程</div>';
   h+='</div>'+autoBtn();
  }else h+='<div class="hint">進入宗派，在「日課表」按「設為今日採用」，這裡就會出現今日課表。</div>';
- return h+hist()+'<div class="hint">資料只存在這台裝置的瀏覽器；朋友修改不會影響你。</div><div class="sec">備份／還原</div><div class="hint">按「產生備份」，把文字複製到 LINE 或備忘錄保存；換手機時貼回下方，按「還原」。</div><textarea id="bkt" class="in" rows="4" placeholder="備份文字"></textarea><div class="pr"><button class="b" data-bkup="1">產生備份</button><button class="b" data-rest="1">還原</button></div><div class="sec">更新與回饋</div><div class="hint">版本 '+APP_VERSION+'　資料 '+(S.dver||"內建")+'</div><div class="pr"><button class="b" data-upd="1">檢查更新</button></div><div id="upd" class="hint">'+UP1+'</div><div id="upd2" class="hint">'+UP2+'</div><textarea id="fbt" class="in" rows="3" placeholder="寫下意見或建議"></textarea><div class="pr"><button class="b" data-fb="1">意見回饋</button></div><div class="hint" style="text-align:center;margin-top:18px">© 2026 五會念佛及本師512悲願　版權所有<br>影音內容版權屬原作者與原上傳者，本 APP 僅提供連結。</div>'}
+ return h+hist()+'<div class="hint">資料只存在這台裝置的瀏覽器；朋友修改不會影響你。</div><div class="sec">備份／還原</div><div class="hint">第一次產生備份會建立完整備份；之後匯出自該完整備份以來累積的變更。差異以完整備份為基準，換裝置時先還原完整備份，再套用最新差異備份；還原差異只合併變更欄位，不覆蓋其他資料。也可按「重新建立完整備份」開始新的基準。</div><textarea id="bkt" class="in" rows="4" placeholder="備份文字"></textarea><div class="pr"><button class="b" data-bkup="1">產生備份</button><button class="b" data-bkfull="1">重新建立完整備份</button><button class="b" data-rest="1">還原</button></div><div id="bkmsg" class="hint"></div><div class="sec">更新與回饋</div><div class="hint">版本 '+APP_VERSION+'　資料 '+(S.dver||"內建")+'</div><div class="pr"><button class="b" data-upd="1">檢查更新</button></div><div id="upd" class="hint">'+UP1+'</div><div id="upd2" class="hint">'+UP2+'</div><textarea id="fbt" class="in" rows="3" placeholder="寫下意見或建議"></textarea><div class="pr"><button class="b" data-fb="1">意見回饋</button></div><div class="hint" style="text-align:center;margin-top:18px">© 2026 五會念佛及本師512悲願　版權所有<br>影音內容版權屬原作者與原上傳者，本 APP 僅提供連結。</div>'}
+function sharedView(s){
+ var h='<div class="hint">共用資料庫中的項目可套用到各宗；套用時會複製名稱、連結與經本到目前宗派，之後可各自修改。</div><button class="pb" data-share-apply="1">套用已勾選項目到「'+esc(s.n)+'」</button>';
+ CAT.forEach(function(c){
+  var items=[];
+  S.catalog.forEach(function(x,i){if(x.c===c[0])items.push({item:x,index:i})});
+  h+='<details><summary class="sec">'+c[1]+'（'+items.length+'）</summary>';
+  if(!items.length)h+='<div class="hint">（尚無項目）</div>';
+  items.forEach(function(o){
+   var x=o.item,added=cands(s,c[0]).indexOf(x.n)>=0;
+   h+='<div class="r"><div class="rt"><input type="checkbox" data-share="'+o.index+'"><b>'+esc(x.n)+'</b>'+(added?'<i class="g">已套用</i>':'')+'</div><textarea class="in" rows="2" placeholder="音頻／影片網址（可多個，一行一個）" data-catalog-u="'+o.index+'">'+esc(x.lib||"")+'</textarea><textarea class="in" rows="2" placeholder="經本：貼上網址或經文文字" data-catalog-t="'+o.index+'">'+esc(x.txt||"")+'</textarea></div>'
+  });h+='</details>'
+ });
+ h+='<div class="sec">新增共用項目</div><div class="pr"><select id="sharedCat" class="in" style="flex:none;width:110px">';
+ CAT.forEach(function(c){h+='<option value="'+c[0]+'">'+c[1]+'</option>'});
+ h+='</select><input id="sharedName" class="in" placeholder="項目名稱"><button class="b" data-share-add="1">新增</button></div><div id="dbmsg" class="hint"></div>';
+ return h
+}
 function school(s){
  var h='<div class="seg">';
- ["① 八一修法","② 經典","③ 我的功課","④ 日課表"].forEach(function(t,i){h+='<button class="'+(V.tab===i?"on":"")+'" data-tab="'+i+'">'+t+'</button>'});S.topics.forEach(function(x,i){h+='<button class="'+(V.tab===4+i?"on":"")+'" data-tab="'+(4+i)+'">'+circ(5+i)+' '+esc(x.n)+'</button>'});h+='<button data-ntop="1">＋ 主題</button>';
+ ["① 八一修法","② 經典","③ 我的功課","④ 日課表"].forEach(function(t,i){h+='<button class="'+(V.tab===i?"on":"")+'" data-tab="'+i+'">'+t+'</button>'});S.topics.forEach(function(x,i){h+='<button class="'+(V.tab===4+i?"on":"")+'" data-tab="'+(4+i)+'">'+circ(5+i)+' '+esc(x.n)+'</button>'});h+='<button class="'+(V.tab===4+S.topics.length?"on":"")+'" data-tab="'+(4+S.topics.length)+'">共用資料庫</button><button data-ntop="1">＋ 主題</button>';
  h+='</div>';
  if(V.tab===0){
   h+='<div class="hint">八一修法：各選一項專修；可在下方新增自己的項目</div><div class="r"><div class="rt"><b class="lb">一宗</b><span>'+s.n+'</span></div></div>';
@@ -301,7 +375,7 @@ function school(s){
   h+='<div class="sec">課誦</div>';
   RITES.concat(S.cust[s.id]).forEach(function(n){h+=row(s.id,n)});
   h+=addRow();
- }else if(V.tab>3){h+=topicView(s)}else{
+ }else if(V.tab===4+S.topics.length){h+=sharedView(s)}else if(V.tab>3){h+=topicView(s)}else{
   var arr=S.plans[s.id][V.plan],nm=names(s),isA=S.act&&S.act.sch===s.id&&S.act.plan===V.plan;
   h+='<div class="chips">';PLANS.forEach(function(p){h+='<button class="'+(V.plan===p?"on":"")+'" data-pl="'+p+'">'+p+'</button>'});h+='</div>';
   h+='<div class="hint">「'+V.plan+'」日課表：選時間與功課，連結沿用前面設定的</div>';
@@ -333,8 +407,16 @@ document.addEventListener("click",function(e){
  else if(e.target.id==="sv"){if(document.activeElement)document.activeElement.blur();sv();var sb=e.target;sb.textContent="已存檔 ✓";setTimeout(function(){sb.textContent="存檔"},1500)}
  else if((v=g(e,"data-r"))!==null)read(v);
  else if(g(e,"data-xr")!==null){$("rd").innerHTML="";$("rd").hidden=true}
- else if(g(e,"data-bkup")!==null){var bb=$("bkt");bb.value=JSON.stringify(S);bb.focus();bb.select()}
- else if(g(e,"data-rest")!==null){try{var o=JSON.parse($("bkt").value);if(o&&o.lib&&o.plans){S=o;sv();location.reload()}else $("bkt").value="格式錯誤，請貼上完整備份文字"}catch(er){$("bkt").value="格式錯誤，請貼上完整備份文字"}}
+ else if(g(e,"data-bkup")!==null||g(e,"data-bkfull")!==null){try{var full=g(e,"data-bkfull")!==null,out=backupSnapshot(full),bb=$("bkt");bb.value=JSON.stringify(out);bb.focus();bb.select();$("bkmsg").textContent=out.format==="z9-full-v1"?"已產生完整備份。":("已產生差異備份，共 "+out.changes.length+" 項變更。")}
+  catch(er){$("bkmsg").textContent="無法產生備份："+(er&&er.message||"儲存空間不足")}}
+ else if(g(e,"data-rest")!==null){try{
+  var o=JSON.parse($("bkt").value),next;
+  if(o&&o.format==="z9-full-v1"&&validBackupState(o.data)){next=o.data}
+  else if(o&&o.format==="z9-delta-v1"&&Array.isArray(o.changes)){next=applyBackupChanges(cloneState(S),o.changes);if(!validBackupState(next))throw new Error("還原後資料格式錯誤")}
+  else if(validBackupState(o)){next=o}
+  else throw new Error("備份格式錯誤");
+  localStorage.setItem("z9",JSON.stringify(next));localStorage.setItem(BK_KEY,JSON.stringify(next));S=next;location.reload()
+ }catch(er){$("bkmsg").textContent="還原失敗："+(er&&er.message||"請確認備份文字完整")}}
  else if((v=g(e,"data-tab"))!==null){V.tab=+v;render()}
  else if((v=g(e,"data-pl"))!==null){V.plan=v;render()}
  else if((v=g(e,"data-p"))!==null)play(V.sch,v);
@@ -344,6 +426,19 @@ document.addEventListener("click",function(e){
  else if(g(e,"data-add")!==null){S.plans[V.sch][V.plan].push({s:"12:00",n:names(sch(V.sch))[0]});sv();render()}
  else if(g(e,"data-act")!==null){S.act={sch:V.sch,plan:V.plan};sv();render()}
  else if(g(e,"data-auto")!==null){S.auto=!S.auto;sv();render()}
+ else if(g(e,"data-share-add")!==null){var dc=$("sharedCat").value,dn=$("sharedName").value.trim(),exists=S.catalog.some(function(x){return x.c===dc&&x.n===dn});
+  if(!dn)$("dbmsg").textContent="請輸入項目名稱";
+  else if(exists)$("dbmsg").textContent="這個項目已在共用資料庫中";
+  else{S.catalog.push({c:dc,n:dn,lib:"",txt:""});sv();render()}}
+ else if(g(e,"data-share-apply")!==null){var picked=$("v").querySelectorAll("[data-share]:checked"),target=sch(V.sch),applied=0;
+  Array.prototype.forEach.call(picked,function(box){var item=S.catalog[+box.getAttribute("data-share")];if(!item)return;
+   var arr=S.add[target.id][item.c]=S.add[target.id][item.c]||[];
+   if((target[item.c]||[]).indexOf(item.n)<0&&arr.indexOf(item.n)<0){arr.push(item.n);applied++}
+   if(S.lib[target.id][item.n]===undefined&&item.lib!==undefined)S.lib[target.id][item.n]=item.lib;
+   if(!S.txt[target.id])S.txt[target.id]={};
+   if(S.txt[target.id][item.n]===undefined&&item.txt!==undefined)S.txt[target.id][item.n]=item.txt
+  });
+  if(applied){sv();V.tab=0;render()}else $("dbmsg").textContent="沒有新的勾選項目可套用"}
  else if(g(e,"data-cadd")!==null){var c=$("ac").value,n=$("cn").value.trim();
   if(n){if(c==="g")S.cust[V.sch].push(n);else(S.add[V.sch][c]=S.add[V.sch][c]||[]).push(n);sv();render()}}
  else if(g(e,"data-upd")!==null){u1("程式：檢查中…");u2("資料：檢查中…");loadD(1);fetch(location.href.split("#")[0].split("?")[0]+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){var m=t.match(/var APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION)u1('程式：有新版本 '+esc(m[1])+'　<button class="b" data-go="'+esc(m[1])+'">立即更新</button>');else u1("程式：已是最新版（"+APP_VERSION+"）")}).catch(function(er){u1(esc("程式：無法檢查更新（"+(er&&er.message||"連線失敗")+"）。目前網址："+location.href+"。請確認是從 https://帳號.github.io/倉庫/ 開啟，不是檔案或聊天室裡的連結。"))})}
@@ -382,7 +477,9 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("change",function(e){
  var v,t=e.target,a=S.my[V.sch];
- if((v=t.getAttribute("data-url-field"))!==null){var card=t.closest(".r"),name=t.getAttribute("data-url-name");if(card&&name)saveUrlFields(card,V.sch,name)}
+ if((v=t.getAttribute("data-catalog-u"))!==null){var cu=S.catalog[+v];if(cu){cu.lib=t.value.trim();sv()}}
+ else if((v=t.getAttribute("data-catalog-t"))!==null){var ct=S.catalog[+v];if(ct){ct.txt=t.value;sv()}}
+ else if((v=t.getAttribute("data-url-field"))!==null){var card=t.closest(".r"),name=t.getAttribute("data-url-name");if(card&&name)saveUrlFields(card,V.sch,name)}
  else if((v=t.getAttribute("data-u"))!==null){S.lib[V.sch][v]=t.value.trim();sv()}
  else if((v=t.getAttribute("data-t"))!==null){(S.txt[V.sch]=S.txt[V.sch]||{})[v]=t.value;sv()}
  else if((v=t.getAttribute("data-pk"))!==null){S.pick[V.sch][v]=t.value;sv();render()}
@@ -402,6 +499,7 @@ setInterval(function(){
 S.once=S.once||{};S.seen=S.seen||SCH.map(function(s){return s.id});
 tmBoot();
 applyTop(TOP0);
+seedCatalog();
 SCH.forEach(function(s){if(S.seen.indexOf(s.id)<0){S.seen.push(s.id);if(S.order.indexOf(s.id)<0&&S.order.length<10)S.order.push(s.id)}});applyOrd(ORD0,"b1");sv();
 loadD();
 render();
