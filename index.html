@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-23.5";
+var APP_VERSION="2026-12-23.6";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
@@ -93,7 +93,7 @@ var SCH=[
 {id:"ci",n:"慈濟",d:"先安住實相（佛號），再定善散善迴向往生，往生後即乘願再來追隨本師",j:["無量義經", "妙法蓮華經", "悲華經（本師512悲願志業1-347）", "悲華經（本師512悲願志業348-438）", "悲華經（本師512悲願志業439-512）", "地藏經", "大乘無量壽經（中本華嚴圓密頓教法本）"],y:["佛陀（電視劇）-28", "佛陀（電視劇）-29"]}
 ];
 var ORD0=["hua","jing","lv","tai","fa","san","mi","chan","shan","ci"];SCH.sort(function(a,b){return ORD0.indexOf(a.id)-ORD0.indexOf(b.id)});
-var CAT=[["j","一經"],["l","一論"],["y","一要"],["s","一師"],["b","一本尊"],["z","一咒"],["x","一行門"]];
+var CAT=[["j","一經"],["l","一論"],["y","一要"],["s","一師"],["b","一本尊"],["z","一咒"],["x","一行門"],["fb","梵唄"]];
 var TK=["八一修法","一宗　專修一個宗派","一經　同一系列的經","一論　同一系列的論","一要　系列的實修心要","一師　本師、傳法上師、歷代祖師","一本尊　如阿彌陀佛","一咒　如阿彌陀佛心咒、往生咒","一行門　如一行三昧、般舟三昧"];
 var RITES=["早課","普門品","金剛經","單日晚課","雙日晚課","週六課誦","週日課誦","忙時課誦","閒時課誦（較輕鬆）"];
 var PLANS=["一般","假日","單日佛一","七日專修","120日專修","病苦流離(已背熟)"];
@@ -169,23 +169,27 @@ function validBackupState(o){return isRecord(o)&&isRecord(o.lib)&&isRecord(o.pla
 function seedCatalog(){
  var source=Array.isArray(S.catalog)?S.catalog:[];
  var schools=SCH.concat(Object.keys(S.custom||{}).map(function(k){return S.custom[k]}));
+ var topicMoves=[{id:"li",c:"y"},{id:"xing",c:"x"}];
+ S.topics.forEach(function(topic){
+  if(topic.n==="喜聽梵唄厭聞歌")topicMoves.push({id:topic.id,c:"fb"})
+ });
  schools.forEach(function(s){
   var topics=S.tp[s.id]||{};
-  [["li","y"],["xing","x"]].forEach(function(move){
-   var names=topics[move[0]];
+  topicMoves.forEach(function(move){
+   var names=topics[move.id];
    if(!Array.isArray(names))return;
    names.forEach(function(n){
     if(typeof n!=="string"||!n.trim())return;
     n=n.trim();
     var item=null;
     for(var i=0;i<source.length;i++)if(source[i]&&source[i].n===n){item=source[i];break}
-    if(!item){item={c:move[1],n:n};source.push(item)}
-    item.c=move[1];
+    if(!item){item={c:move.c,n:n};source.push(item)}
+    item.c=move.c;
     var u=(S.lib[s.id]||{})[n],t=(S.txt[s.id]||{})[n];
     if(item.lib===undefined&&u!==undefined)item.lib=u;
     if(item.txt===undefined&&t!==undefined)item.txt=t
    });
-   topics[move[0]]=[]
+   topics[move.id]=[]
   })
  });
  var clean=[];
