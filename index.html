@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-23.2";
+var APP_VERSION="2026-12-23.4";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
@@ -167,17 +167,31 @@ function applyBackupChanges(state,changes){
 }
 function validBackupState(o){return isRecord(o)&&isRecord(o.lib)&&isRecord(o.plans)}
 function seedCatalog(){
- S.catalog=Array.isArray(S.catalog)?S.catalog.filter(function(x){return x&&typeof x.c==="string"&&typeof x.n==="string"&&CAT.some(function(c){return c[0]===x.c})}):[];
- SCH.forEach(function(s){CAT.forEach(function(c){
-  (s[c[0]]||[]).forEach(function(n){
+ var clean=[];
+ var source=Array.isArray(S.catalog)?S.catalog:[];
+ source.forEach(function(x){
+  if(!x||typeof x.c!=="string"||typeof x.n!=="string"||!CAT.some(function(c){return c[0]===x.c}))return;
+  var item=null;
+  for(var i=0;i<clean.length;i++)if(clean[i].n===x.n){item=clean[i];break}
+  if(!item){item={c:x.c,n:x.n};clean.push(item)}
+  if(item.lib===undefined&&x.lib!==undefined)item.lib=x.lib;
+  if(item.txt===undefined&&x.txt!==undefined)item.txt=x.txt
+ });
+ var schools=SCH.concat(Object.keys(S.custom||{}).map(function(k){return S.custom[k]}));
+ schools.forEach(function(s){CAT.forEach(function(c){
+  var names=(s[c[0]]||[]).concat((S.add[s.id]&&S.add[s.id][c[0]])||[]);
+  names.forEach(function(n){
+   if(typeof n!=="string"||!n.trim())return;
+   n=n.trim();
    var item=null;
-   for(var i=0;i<S.catalog.length;i++)if(S.catalog[i]&&S.catalog[i].c===c[0]&&S.catalog[i].n===n){item=S.catalog[i];break}
-   if(!item){item={c:c[0],n:n};S.catalog.push(item)}
+   for(var i=0;i<clean.length;i++)if(clean[i].n===n){item=clean[i];break}
+   if(!item){item={c:c[0],n:n};clean.push(item)}
    var u=(S.lib[s.id]||{})[n],t=(S.txt[s.id]||{})[n];
    if(item.lib===undefined&&u!==undefined)item.lib=u;
    if(item.txt===undefined&&t!==undefined)item.txt=t
   })
- })})
+ })});
+ S.catalog=clean
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sch(id){return SCH.filter(function(x){return x.id===id})[0]||S.custom[id]}
@@ -314,7 +328,8 @@ function topicView(s){var t=S.topics[V.tab-4];if(!t){V.tab=0;return ""}
  var a=S.tp[s.id][t.id]=S.tp[s.id][t.id]||[],h='<div class="hint">'+esc(t.h||"")+'</div><div class="pr"><input id="tn" class="in" value="'+esc(t.n)+'"><button class="b" data-tren="1">改名</button></div>';
  if(!a.length)h+='<div class="hint">（尚無項目，可在下方新增）</div>';
  a.forEach(function(n){h+=row(s.id,n,0,t.id)});
- h+='<div class="pr"><input id="ti" class="in" placeholder="新增項目名稱（如：某某法師講經）"><button class="b" data-tadd="1">＋</button></div>';
+ if(V.tab-4>=4)h+='<div class="pr"><input id="ti" class="in" placeholder="新增/刪除項目名稱"><button class="b" data-tadd="1">＋</button><button class="b" data-tremove="1">−</button></div><div id="topicMsg" class="hint"></div>';
+ else h+='<div class="pr"><input id="ti" class="in" placeholder="新增項目名稱（如：某某法師講經）"><button class="b" data-tadd="1">＋</button></div>';
  h+=V.dtop===t.id?'<div class="hint">確定刪除主題「'+esc(t.n)+'」？各宗此主題下的項目清單會一併移除（連結與經本仍保留）。</div><div class="pr"><button class="b" data-tdyes="1">確定刪除</button><button class="b" data-tdno="1">取消</button></div>':'<button class="pb" data-tdel2="1">刪除此主題</button>';
  return h}
 function cands(s,c){var a=s[c].concat(S.add[s.id][c]||[]);return a.filter(function(n,i){return a.indexOf(n)===i})}
@@ -366,9 +381,9 @@ function sharedView(s){
    h+='<div class="r"><div class="rt"><input type="checkbox" data-share="'+o.index+'"><b>'+esc(x.n)+'</b>'+(added?'<i class="g">已套用</i>':'')+'</div><textarea class="in" rows="2" placeholder="音頻／影片網址（可多個，一行一個）" data-catalog-u="'+o.index+'">'+esc(x.lib||"")+'</textarea><textarea class="in" rows="2" placeholder="經本：貼上網址或經文文字" data-catalog-t="'+o.index+'">'+esc(x.txt||"")+'</textarea></div>'
   });h+='</details>'
  });
- h+='<div class="sec">新增共用項目</div><div class="pr"><select id="sharedCat" class="in" style="flex:none;width:110px">';
+ h+='<div class="sec">新增/刪除共用項目</div><div class="pr"><select id="sharedCat" class="in" style="flex:none;width:110px">';
  CAT.forEach(function(c){h+='<option value="'+c[0]+'">'+c[1]+'</option>'});
- h+='</select><input id="sharedName" class="in" placeholder="項目名稱"><button class="b" data-share-add="1">新增</button></div><div id="dbmsg" class="hint"></div>';
+ h+='</select><input id="sharedName" class="in" placeholder="項目名稱"><button class="b" data-share-add="1">新增</button><button class="b" data-share-delete="1">刪除</button></div><div id="dbmsg" class="hint"></div>';
  return h
 }
 function school(s){
@@ -451,6 +466,11 @@ document.addEventListener("click",function(e){
   if(!dn)$("dbmsg").textContent="請輸入項目名稱";
   else if(exists)$("dbmsg").textContent="這個項目已在共用資料庫中";
   else{S.catalog.push({c:dc,n:dn,lib:"",txt:""});sv();render()}}
+ else if(g(e,"data-share-delete")!==null){var dc=$("sharedCat").value,dn=$("sharedName").value.trim(),before=S.catalog.length;
+  if(!dn)$("dbmsg").textContent="請輸入項目名稱";
+  else{S.catalog=S.catalog.filter(function(x){return !(x.c===dc&&x.n===dn)});
+   if(S.catalog.length<before){sv();render()}else $("dbmsg").textContent="找不到完全相同的項目名稱";
+  }}
  else if(g(e,"data-share-apply")!==null){var picked=$("v").querySelectorAll("[data-share]:checked"),target=sch(V.sch),applied=0;
   Array.prototype.forEach.call(picked,function(box){var item=S.catalog[+box.getAttribute("data-share")];if(!item)return;
    var arr=S.add[target.id][item.c]=S.add[target.id][item.c]||[];
@@ -490,6 +510,10 @@ document.addEventListener("click",function(e){
  else if(g(e,"data-ntop")!==null){var tid2="t"+Date.now();S.topics.push({id:tid2,n:"新主題 "+(S.topics.length+5),h:""});V.tab=3+S.topics.length;sv();render()}
  else if(g(e,"data-tren")!==null){var tn=$("tn").value.trim();if(tn){S.topics[V.tab-4].n=tn;sv();render()}}
  else if(g(e,"data-tadd")!==null){var ti=$("ti").value.trim(),tt=S.topics[V.tab-4];if(ti&&tt){var ta=S.tp[V.sch][tt.id]=S.tp[V.sch][tt.id]||[];if(ta.indexOf(ti)<0)ta.push(ti);sv();render()}}
+ else if(g(e,"data-tremove")!==null){var ti=$("ti").value.trim(),tt=S.topics[V.tab-4],ta=tt&&(S.tp[V.sch][tt.id]||[]),ix=ta?ta.indexOf(ti):-1;
+  if(!ti)$("topicMsg").textContent="請輸入要刪除的項目名稱";
+  else if(ix<0)$("topicMsg").textContent="找不到完全相同的項目名稱";
+  else{ta.splice(ix,1);sv();render()}}
  else if((v=g(e,"data-tdel"))!==null){var pp=v.split("|"),ta2=S.tp[V.sch][pp[0]]||[],ix2=ta2.indexOf(pp.slice(1).join("|"));if(ix2>=0){ta2.splice(ix2,1);sv();render()}}
  else if(g(e,"data-tdel2")!==null){V.dtop=S.topics[V.tab-4].id;render()}
  else if(g(e,"data-tdno")!==null){V.dtop=null;render()}
