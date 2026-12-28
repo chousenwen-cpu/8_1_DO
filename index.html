@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-28.6";
+var APP_VERSION="2026-12-28.8";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
@@ -170,7 +170,7 @@ function defVal(kind,sid,n){
 }
 /* 和預設相同的連結、經本不必備份，還原後程式會自動補回 */
 function stripDefaults(kind){
- var out={};each(S[kind],function(sid,o){var r={};each(o,function(n,v){if(v!==defVal(kind,sid,n))r[n]=v});if(Object.keys(r).length)out[sid]=r});return out
+ var out={};each(S[kind],function(sid,o){var r={};each(o,function(n,v){var d=defVal(kind,sid,n);if(kind==="lib"?d===undefined||v.replace(/\n+$/,"")!==d.replace(/\n+$/,""):v!==d)r[n]=v});if(Object.keys(r).length)out[sid]=r});return out
 }
 /* 共用資料庫裡和各宗重複的連結、經本只存一次 */
 function slimCatalog(){
@@ -404,6 +404,7 @@ function applyD(D){
  })})});
  each(D.oldlinks,function(sid,o){if(!S.lib[sid])return;each(o,function(n,arr){var u=((D.links||{})[sid]||{})[n];if(Array.isArray(u))u=u.join("\n");if(u&&arr.indexOf(S.lib[sid][n])>=0)S.lib[sid][n]=u;(S.catalog||[]).forEach(function(x){if(u&&x.n===n&&arr.indexOf(x.lib)>=0)x.lib=u})})});
  each(D.removeTexts,function(sid,o){each(o,function(n,bad){if(S.txt[sid]&&bad.indexOf(S.txt[sid][n])>=0)delete S.txt[sid][n];(S.catalog||[]).forEach(function(x){if(x.n===n&&bad.indexOf(x.txt)>=0)delete x.txt})})});
+ each(D.renameTopics,function(id,o){S.topics.forEach(function(t){if(t.id===id&&o[t.n])t.n=o[t.n]})});
  (D.removeTopics||[]).forEach(function(id){if(Object.keys(S.tp).some(function(k){return (S.tp[k][id]||[]).length}))return;S.topics=S.topics.filter(function(t){return t.id!==id});each(S.tp,function(k,o){delete o[id]})});
  each(D.links,function(sid,o){if(!S.lib[sid])return;each(o,function(n,u){if(S.lib[sid][n]===undefined)S.lib[sid][n]=Array.isArray(u)?u.join("\n"):u})});
  each(D.texts,function(sid,o){if(!S.txt[sid])S.txt[sid]={};each(o,function(n,u){if(S.txt[sid][n]===undefined)S.txt[sid][n]=u})});
@@ -511,6 +512,9 @@ function home(){
   h+='</div>'+autoBtn();
  }else h+='<div class="hint">進入宗派，在「日課表」按「設為今日採用」，這裡就會出現今日課表。</div>';
  return h+hist()+'<div class="hint">資料只存在這台裝置的瀏覽器；朋友修改不會影響你。</div><div class="sec">備份／還原</div><div class="hint">資料分成 10 類，每段不超過 '+BK_MAX+' 字。按「備份更新部分」只會列出有變動的類別（第一次會全部列出）；請照編號存放，新的覆蓋舊的。經本、連結與預設相同的部分不必備份。<br>還原：把一段貼到下方框內按「還原」，逐段進行，順序不限。</div><textarea id="bkt" class="in" rows="4" placeholder="備份文字"></textarea><div class="pr"><button class="b" data-bkup="1">備份更新部分</button><button class="b" data-bkfull="1">全部重新備份</button><button class="b" data-rest="1">還原</button></div><div id="bkmsg" class="hint">'+esc(BKV?BKV.msg:rsMsg())+'</div><div id="bklist">'+bkList()+'</div><div class="sec">更新與回饋</div><div class="hint">版本 '+APP_VERSION+'　資料 '+(S.dver||"內建")+'</div><div class="pr"><button class="b" data-upd="1">檢查更新</button></div><div id="upd" class="hint">'+UP1+'</div><div id="upd2" class="hint">'+UP2+'</div><textarea id="fbt" class="in" rows="3" placeholder="寫下意見或建議"></textarea><div class="pr"><button class="b" data-fb="1">意見回饋</button></div><div class="hint" style="text-align:center;margin-top:18px">© 2026 五會念佛及本師512悲願　版權所有<br>影音內容版權屬原作者與原上傳者，本 APP 僅提供連結。</div>'}
+/* 編者謹誌：內容只來自 defaults.json 的 notes，使用者不能修改，也不列入備份 */
+function editorNote(n){var v=DEF&&DEF.notes&&Object.prototype.hasOwnProperty.call(DEF.notes,n)?DEF.notes[n]:"";if(Array.isArray(v))v=v.join("\n");
+ return '<div class="hint" style="text-align:left;white-space:pre-wrap;overflow-wrap:anywhere"><b>編者謹誌：</b>'+esc(v||"")+'</div>'}
 function sharedView(s){
  var h='<div class="hint">共用資料庫中的項目可套用到各宗；套用時會複製名稱、連結與經本到目前宗派，之後可各自修改。</div><button class="pb" data-share-apply="1">套用已勾選項目到「'+esc(s.n)+'」</button>';
  CAT.forEach(function(c){
@@ -520,7 +524,7 @@ function sharedView(s){
   if(!items.length)h+='<div class="hint">（尚無項目）</div>';
   items.forEach(function(o){
    var x=o.item,added=cands(s,c[0]).indexOf(x.n)>=0;
-   h+='<div class="r"><div class="rt"><input type="checkbox" data-share="'+o.index+'"><b>'+esc(x.n)+'</b>'+(added?'<i class="g">已套用</i>':'')+'</div><textarea class="in" rows="2" placeholder="音頻／影片網址（可多個，一行一個）" data-catalog-u="'+o.index+'">'+esc(x.lib||"")+'</textarea><textarea class="in" rows="2" placeholder="經本：貼上網址或經文文字" data-catalog-t="'+o.index+'">'+esc(x.txt||"")+'</textarea></div>'
+   h+='<div class="r"><div class="rt"><input type="checkbox" data-share="'+o.index+'"><b>'+esc(x.n)+'</b>'+(added?'<i class="g">已套用</i>':'')+'</div><textarea class="in" rows="2" placeholder="音頻／影片網址（可多個，一行一個）" data-catalog-u="'+o.index+'">'+esc(x.lib||"")+'</textarea><textarea class="in" rows="2" placeholder="經本：貼上網址或經文文字" data-catalog-t="'+o.index+'">'+esc(x.txt||"")+'</textarea>'+editorNote(x.n)+'</div>'
   });h+='</details>'
  });
  h+='<div class="sec">新增/刪除共用項目</div><div class="pr"><select id="sharedCat" class="in" style="flex:none;width:110px">';
