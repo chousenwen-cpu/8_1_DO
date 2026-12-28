@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-28.1";
+var APP_VERSION="2026-12-28.3";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
@@ -99,6 +99,9 @@ var RITES=["早課","普門品","金剛經","單日晚課","雙日晚課","週�
 var PLANS=["一般","假日","單日佛一","七日專修","120日專修","病苦流離(已背熟)"];
 var U=function(i){return "https://youtu.be/"+i};
 var PRE={jing:{"早課":U("MuxxS5RTAnc"),"大乘無量壽經（中本華嚴圓密頓教法本）":U("5_LAmn5rnms"),"佛說阿彌陀經":U("NdxYt8TMdZ4"),"淨修捷要":U("tMa5vzjDbPY"),"五會地鐘念佛":U("C42XRGIt1VU"),"普賢行願品":U("IuhbitiOxEE"),"單日晚課":U("U0wsAZEC2m0"),"雙日晚課":U("U0wsAZEC2m0")},hua:{"普賢行願品":U("IuhbitiOxEE")}};
+/* 八十華嚴 卷1～59（YouTube：GIROSA 讀誦清單） */
+var HY=["zXIhVnWruKs","TvstVRwcSoI","MMbU6-SUuGE","TGfUWpQL_vg","-mzxbn9j7jg","9hfop0pfs_8","3fGywFR0-kg","VbVeXIzqLK0","PyjIhwzgvCc","fYE5Sbsvo_k","o3jJyNt_xVQ","Hs6S6XZgCL0","UY-yL7H6XvI","X83pOIEdNtc","wAycB0gr9ac","-5atXYX5zWw","BaoQooWT8zI","Ei2Cp26y458","4kqKLz_zphY","lr9YclbjDT0","oXnGt_CAB1k","cl9HXW7w_-E","2M9i0M-B5EA","p-rOaYnQp14","WSiLuXWKbFE","DQkmSYhSGZc","v5z3cSCSbN0","EtzekLw1Xk0","b1Rtyyn4qvY","ORqGiibWyRQ","Hzs8wMDdm3Q","YN5F8T-e-xU","GfBye8hKY6E","osx7OoQOJg4","pg4JADU_n3E","m7U5aWBFtlI","cM4eVXlBaB4","6l7RUyVHWT8","7uSZVB94o7k","Pur1-lAlgBo","DSkbWrVK4FE","u1isFSlWawY","kZ2dtatX1WQ","DE9jFKdOH7w","4btpvq0g4bA","iC4FY4xLUhg","YRRTKsYt7rs","nnklzBE5cAs","nYBz2V_5Iv4","kEpW9abZ3T8","wgndSj6OSSU","cWYX4gaZ2vo","2nHjUOBIrbg","_8gU9HYWrYg","NHP5xNZbqME","WK68Hc6gU3Q","7W1zD0WLNjs","Up2mxt4Hklk","ICZvzbGh9-M"];
+var HYN=HY.map(function(id,i){var n="八十華嚴 卷"+("0"+(i+1)).slice(-2);(PRE.hua=PRE.hua||{})[n]=U(id);return n});
 var JING=[{s:"04:00",n:"早課"},{s:"05:00",n:"大乘無量壽經（中本華嚴圓密頓教法本）"},{s:"06:00",n:"佛說阿彌陀經"},{s:"08:00",n:"五會地鐘念佛"},{s:"12:00",n:"普賢行願品"},{s:"19:00",n:"單日晚課"},{s:"19:00",n:"雙日晚課"},{s:"20:00",n:"五會地鐘念佛"}];
 var S={};try{S=JSON.parse(localStorage.getItem("z9"))||{}}catch(e){}
 ["lib","plans","cust","add","pick","my","txt","tp","urlCount"].forEach(function(k){S[k]=S[k]||{}});
@@ -481,11 +484,12 @@ function ok(n,d){var w=d.getDay(),t=d.getDate();
  if(n.indexOf("單日")===0)return t%2===1;if(n.indexOf("雙日")===0)return t%2===0;
  if(n.indexOf("週六")===0)return w===6;if(n.indexOf("週日")===0)return w===0;return true}
 function yid(u){var m=String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:""}
+function ylist(u){var m=String(u).match(/(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\/\S*?[?&]list=([\w-]+)/);return m?m[1]:""}
 function play(sid,n,ix){ttsStop(1);PLY={sid:sid,n:n};
  var L=urls((S.lib[sid]||{})[n]);if(!L.length&&ttsStart(sid,n))return;
- ix=ix||0;var u=L[ix],pl=$("pl"),h='<div class="ph"><b>'+esc(n)+'</b><button class="b" data-x="1">✕</button></div>'+(L.length>1?'<div class="pr" style="flex-wrap:wrap;margin:4px 0">'+L.map(function(x,i){return '<button class="b sm'+(i===ix?' on':'')+'" data-pi="'+i+'">'+(i+1)+'</button>'}).join("")+'</div>':''),y=u?yid(u):"";
+ ix=ix||0;var u=L[ix],pl=$("pl"),h='<div class="ph"><b>'+esc(n)+'</b><button class="b" data-x="1">✕</button></div>'+(L.length>1?'<div class="pr" style="flex-wrap:wrap;margin:4px 0">'+L.map(function(x,i){return '<button class="b sm'+(i===ix?' on':'')+'" data-pi="'+i+'">'+(i+1)+'</button>'}).join("")+'</div>':''),y=u?yid(u):"",yl=u?ylist(u):"";
  if(!u)h+='<div class="hint">這一項還沒有設定連結或經文</div>';
- else if(y)h+='<iframe src="https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="hint">沒有畫面？<a href="'+esc(u)+'" target="_blank" rel="noopener">在 YouTube 開啟</a></div>';
+ else if(y||yl)h+='<iframe src="https://www.youtube-nocookie.com/embed/'+(y||"videoseries")+'?autoplay=1&rel=0&playsinline=1'+(yl?"&list="+yl:"")+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="hint">沒有畫面？<a href="'+esc(u)+'" target="_blank" rel="noopener">在 YouTube 開啟</a></div>';
  else if(/\.(mp4|webm|m3u8)(\?|$)/i.test(u))h+='<video controls autoplay playsinline src="'+esc(u)+'"></video>';
  else if(/\.(mp3|m4a|wav|ogg|aac|flac)(\?|$)/i.test(u))h+='<audio controls autoplay src="'+esc(u)+'"></audio>';
  else h+='<a href="'+esc(u)+'" target="_blank" rel="noopener">開啟連結</a>';
@@ -684,6 +688,7 @@ setInterval(function(){
 S.once=S.once||{};S.seen=S.seen||SCH.map(function(s){return s.id});
 tmBoot();
 applyTop(TOP0);
+if(!S.once.hy59&&S.add.hua){S.once.hy59=1;var hj=S.add.hua.j=S.add.hua.j||[];HYN.forEach(function(n){if(hj.indexOf(n)<0)hj.push(n)})}
 seedCatalog();
 SCH.forEach(function(s){if(S.seen.indexOf(s.id)<0){S.seen.push(s.id);if(S.order.indexOf(s.id)<0&&S.order.length<10)S.order.push(s.id)}});applyOrd(ORD0,"b1");sv();
 loadD();
