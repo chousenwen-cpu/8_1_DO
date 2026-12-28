@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-28.3";
+var APP_VERSION="2026-12-28.4";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
@@ -101,7 +101,9 @@ var U=function(i){return "https://youtu.be/"+i};
 var PRE={jing:{"早課":U("MuxxS5RTAnc"),"大乘無量壽經（中本華嚴圓密頓教法本）":U("5_LAmn5rnms"),"佛說阿彌陀經":U("NdxYt8TMdZ4"),"淨修捷要":U("tMa5vzjDbPY"),"五會地鐘念佛":U("C42XRGIt1VU"),"普賢行願品":U("IuhbitiOxEE"),"單日晚課":U("U0wsAZEC2m0"),"雙日晚課":U("U0wsAZEC2m0")},hua:{"普賢行願品":U("IuhbitiOxEE")}};
 /* 八十華嚴 卷1～59（YouTube：GIROSA 讀誦清單） */
 var HY=["zXIhVnWruKs","TvstVRwcSoI","MMbU6-SUuGE","TGfUWpQL_vg","-mzxbn9j7jg","9hfop0pfs_8","3fGywFR0-kg","VbVeXIzqLK0","PyjIhwzgvCc","fYE5Sbsvo_k","o3jJyNt_xVQ","Hs6S6XZgCL0","UY-yL7H6XvI","X83pOIEdNtc","wAycB0gr9ac","-5atXYX5zWw","BaoQooWT8zI","Ei2Cp26y458","4kqKLz_zphY","lr9YclbjDT0","oXnGt_CAB1k","cl9HXW7w_-E","2M9i0M-B5EA","p-rOaYnQp14","WSiLuXWKbFE","DQkmSYhSGZc","v5z3cSCSbN0","EtzekLw1Xk0","b1Rtyyn4qvY","ORqGiibWyRQ","Hzs8wMDdm3Q","YN5F8T-e-xU","GfBye8hKY6E","osx7OoQOJg4","pg4JADU_n3E","m7U5aWBFtlI","cM4eVXlBaB4","6l7RUyVHWT8","7uSZVB94o7k","Pur1-lAlgBo","DSkbWrVK4FE","u1isFSlWawY","kZ2dtatX1WQ","DE9jFKdOH7w","4btpvq0g4bA","iC4FY4xLUhg","YRRTKsYt7rs","nnklzBE5cAs","nYBz2V_5Iv4","kEpW9abZ3T8","wgndSj6OSSU","cWYX4gaZ2vo","2nHjUOBIrbg","_8gU9HYWrYg","NHP5xNZbqME","WK68Hc6gU3Q","7W1zD0WLNjs","Up2mxt4Hklk","ICZvzbGh9-M"];
-var HYN=HY.map(function(id,i){var n="八十華嚴 卷"+("0"+(i+1)).slice(-2);(PRE.hua=PRE.hua||{})[n]=U(id);return n});
+/* 網址1：慧平法師恭誦；網址2：GIROSA */
+var HY2=["j064rE1qrrQ","QjsuviqZM_k","XKKHHQVUQT8","YXRk-MEusfg","SNseN65bPPk","qqqpYzRVxUs","0qn-DU3Rp2w","bdQfuFL3FBM","D8b2PkH_4sU","aKzzEt_lSr8","rdBfc5HIb1c","62orLxyhBQ8","AcTtmV_yoQw","Bz0vcRUPPf0","h8W3VoqG-Rw","6MFJO7ekE88","b9u-twtxdoo","mxHeoP4osUY","7_nex2RG3UI","JWi5-2t8W_w","SYWNBIvSi1I","5OdCwCh3xT0","bq0hJzfAfJo","WjFhKr3RfPI","14Gng5JjKI4","_idv0eCcCiA","uJeL1-ugiDE","7KquJNZQ5Vw","q-_gE__Z8WQ","-nRROec4Lf8","kpb_DUK3bzA","5_sepz4POSA","Fim1iK4e1mI","07ENutSlUFU","5AlpDkw1Dq8","VStrDNfonA8","RtWby0mGgXk","BBVBKD83qJw","_TT3gLDK5QE","ZBM4LnbkRDE","eH3K0pb-hJg","YU8ZOIIx42g","_TQGmzVveMw","ZGnGfDw4mrY","6QyrF6WAUNM","diNIePtw_18","o9JmaniZ2yg","T9nbW67R96Q","38RkLz8BZHM","cfJ3hTCLkHM","27tqUBNu0Is","ju1ystwg53w","xISQYH3RqVE","ol-Ep6LNZHo","JuajbUZeqyY","IIEOLLZQP6E","hKbFy78KHoU","bnstuiJ-gDU","M0_YwOtbRhQ"];
+var HYN=HY.map(function(id,i){var n="八十華嚴 卷"+("0"+(i+1)).slice(-2);(PRE.hua=PRE.hua||{})[n]=U(HY2[i])+"\n"+U(id);return n});
 var JING=[{s:"04:00",n:"早課"},{s:"05:00",n:"大乘無量壽經（中本華嚴圓密頓教法本）"},{s:"06:00",n:"佛說阿彌陀經"},{s:"08:00",n:"五會地鐘念佛"},{s:"12:00",n:"普賢行願品"},{s:"19:00",n:"單日晚課"},{s:"19:00",n:"雙日晚課"},{s:"20:00",n:"五會地鐘念佛"}];
 var S={};try{S=JSON.parse(localStorage.getItem("z9"))||{}}catch(e){}
 ["lib","plans","cust","add","pick","my","txt","tp","urlCount"].forEach(function(k){S[k]=S[k]||{}});
@@ -689,6 +691,7 @@ S.once=S.once||{};S.seen=S.seen||SCH.map(function(s){return s.id});
 tmBoot();
 applyTop(TOP0);
 if(!S.once.hy59&&S.add.hua){S.once.hy59=1;var hj=S.add.hua.j=S.add.hua.j||[];HYN.forEach(function(n){if(hj.indexOf(n)<0)hj.push(n)})}
+if(!S.once.hy2&&S.lib.hua){S.once.hy2=1;HYN.forEach(function(n,i){if(S.lib.hua[n]===U(HY[i]))S.lib.hua[n]=PRE.hua[n]})}
 seedCatalog();
 SCH.forEach(function(s){if(S.seen.indexOf(s.id)<0){S.seen.push(s.id);if(S.order.indexOf(s.id)<0&&S.order.length<10)S.order.push(s.id)}});applyOrd(ORD0,"b1");sv();
 loadD();
