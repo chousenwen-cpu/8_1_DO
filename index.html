@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var APP_VERSION="2026-12-23.6";
+var APP_VERSION="2026-12-28.1";
 var FEEDBACK_URL="https://github.com/chousenwen-cpu/5-CAN/issues"; /* 填 mailto:你的信箱 或 https://github.com/帳號/倉庫/issues 或 Google 表單網址 */
 var SCH=[
 {id:"hua",n:"華嚴宗",d:"法界緣起",j:["大方廣佛華嚴經", "普賢行願品", "淨行品"],l:["妄盡還源觀", "華嚴發菩提心章"],y:["華嚴字母 - 上自下誠大和尚梵唄"]},
@@ -114,7 +114,7 @@ function initS(s){
 SCH.forEach(initS);
 S.custom=S.custom||{};S.order=S.order||SCH.map(function(s){return s.id});S.topics=S.topics||[];
 Object.keys(S.custom).forEach(function(k){initS(S.custom[k])});
-var V={sch:null,tab:0,plan:"一般"},fired={},BK_KEY="z9_backup_base",FOCUS=false,FWL=null,focusNoticeTimer=null,touchStart=null;
+var V={sch:null,tab:0,plan:"一般"},fired={},FOCUS=false,FWL=null,focusNoticeTimer=null,touchStart=null;
 function sv(){try{localStorage.setItem("z9",JSON.stringify(S))}catch(e){}}
 function focusNotice(message){var n=$("focusNotice");n.textContent=message;n.hidden=false;if(focusNoticeTimer)clearTimeout(focusNoticeTimer);focusNoticeTimer=setTimeout(function(){n.hidden=true},9000)}
 function focusWakeLock(on){if(!on){if(FWL){FWL.release();FWL=null}return}if(!navigator.wakeLock||FWL)return;try{navigator.wakeLock.request("screen").then(function(l){if(!FOCUS){l.release();return}FWL=l;l.addEventListener("release",function(){if(FWL===l)FWL=null})}).catch(function(){focusNotice("專注模式已開啟，但瀏覽器未允許保持螢幕常亮。")})}catch(e){focusNotice("專注模式已開啟，但瀏覽器未允許保持螢幕常亮。")}}
@@ -125,29 +125,6 @@ function tabCount(){return 5+S.topics.length}
 function changeTab(delta){if(!V.sch)return;V.tab=(V.tab+delta+tabCount())%tabCount();render()}
 function cloneState(o){return JSON.parse(JSON.stringify(o))}
 function isRecord(o){return !!o&&typeof o==="object"&&!Array.isArray(o)}
-function backupDiff(a,b,path,out){
- if(JSON.stringify(a)===JSON.stringify(b))return;
- if(isRecord(a)&&isRecord(b)){
-  var keys={};Object.keys(a).concat(Object.keys(b)).forEach(function(k){keys[k]=1});
-  Object.keys(keys).forEach(function(k){
-   if(!Object.prototype.hasOwnProperty.call(b,k))out.push({op:"remove",path:path.concat(k)});
-   else if(!Object.prototype.hasOwnProperty.call(a,k))out.push({op:"set",path:path.concat(k),value:b[k]});
-   else backupDiff(a[k],b[k],path.concat(k),out)
-  });return
- }
- out.push({op:"set",path:path,value:b})
-}
-function backupSnapshot(full){
- var data=cloneState(S),raw=localStorage.getItem(BK_KEY),base;
- if(full||!raw){
-  localStorage.setItem(BK_KEY,JSON.stringify(data));
-  return {format:"z9-full-v1",data:data}
- }
- base=JSON.parse(raw);
- if(!isRecord(base))throw new Error("備份基準資料格式錯誤，請重新建立完整備份");
- var changes=[];backupDiff(base,data,[],changes);
- return {format:"z9-delta-v1",changes:changes}
-}
 function applyBackupChanges(state,changes){
  changes.forEach(function(c){
   if(!c||!Array.isArray(c.path)||!c.path.length||(c.op!=="set"&&c.op!=="remove")||
@@ -164,6 +141,142 @@ function applyBackupChanges(state,changes){
   if(c.op==="remove")delete parent[last];
   else parent[last]=c.value
  });return state
+}
+/* ===== 分類分段備份：資料分 10 類，只備份有變動的類別，超過字數自動分段 ===== */
+var BK_MAX=6000,BKH_KEY="z9_bk_hash",RX_KEY="z9_bk_rx",DEF=null,BKV=null;
+var BK_PARTS=[
+ {id:"01",n:"設定與宗派",k:["order","custom","act","auto","tts","topics"]},
+ {id:"02",n:"日課表",k:["plans"]},
+ {id:"03",n:"功課與選項",k:["my","cust","pick","add"]},
+ {id:"04",n:"主題項目",k:["tp","urlCount"]},
+ {id:"05",n:"音頻影片連結",k:["lib"]},
+ {id:"06",n:"經本",k:["txt"]},
+ {id:"07",n:"共用資料庫",k:["catalog"]},
+ {id:"08",n:"用功紀錄",k:["tm"]},
+ {id:"09",n:"系統紀錄",k:["once","seen","ordv","dver"]},
+ {id:"10",n:"其他",k:[]}
+];
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
+function stable(v){
+ if(Array.isArray(v))return "["+v.map(function(x){return x===undefined?"null":stable(x)}).join(",")+"]";
+ if(isRecord(v))return "{"+Object.keys(v).filter(function(k){return v[k]!==undefined}).sort().map(function(k){return JSON.stringify(k)+":"+stable(v[k])}).join(",")+"}";
+ return JSON.stringify(v)
+}
+function hash(t){for(var h=2166136261,i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function defVal(kind,sid,n){
+ if(kind==="lib"&&PRE[sid]&&PRE[sid][n]!==undefined)return PRE[sid][n];
+ var m=DEF&&DEF[kind==="lib"?"links":"texts"],u=m&&m[sid]?m[sid][n]:undefined;
+ return Array.isArray(u)?u.join("\n"):u
+}
+/* 和預設相同的連結、經本不必備份，還原後程式會自動補回 */
+function stripDefaults(kind){
+ var out={};each(S[kind],function(sid,o){var r={};each(o,function(n,v){if(v!==defVal(kind,sid,n))r[n]=v});if(Object.keys(r).length)out[sid]=r});return out
+}
+/* 共用資料庫裡和各宗重複的連結、經本只存一次 */
+function slimCatalog(){
+ var all=SCH.concat(Object.keys(S.custom).map(function(k){return S.custom[k]}));
+ return (S.catalog||[]).map(function(x){
+  var o=Object.assign({},x);
+  ["lib","txt"].forEach(function(f){
+   if(o[f]===undefined)return;
+   for(var i=0;i<all.length;i++){
+    var s=all[i],has=CAT.some(function(c){return (s[c[0]]||[]).indexOf(x.n)>=0||((S.add[s.id]||{})[c[0]]||[]).indexOf(x.n)>=0}),v=has?(S[f][s.id]||{})[x.n]:undefined;
+    if(v!==undefined){if(v===o[f])delete o[f];break}
+   }
+  });return o})
+}
+function bkPieces(){
+ var known={tm:1,catalog:1},list=[];
+ BK_PARTS.forEach(function(p){p.k.forEach(function(k){known[k]=1})});
+ BK_PARTS.forEach(function(p){
+  if(p.id==="08"){ /* 用功紀錄按月分開，舊月份不會重複備份 */
+   var months={};
+   each(S.tm.days,function(d,v){var m=d.slice(0,7),o=months[m]=months[m]||{days:{},settled:{}},c=Object.assign({},v);delete c.seg;o.days[d]=c;if(S.tm.settled[d])o.settled[d]=S.tm.settled[d]});
+   Object.keys(months).sort().forEach(function(m){list.push({id:"08-"+m,n:p.n+" "+m,data:months[m]})});return
+  }
+  var data={},keys=p.id==="10"?Object.keys(S).filter(function(k){return !known[k]}):p.k;
+  keys.forEach(function(k){
+   var v=k==="lib"||k==="txt"?stripDefaults(k):k==="catalog"?slimCatalog():S[k];
+   if(v!==undefined)data[k]=v});
+  if(p.id!=="10"||Object.keys(data).length)list.push({id:p.id,n:p.n,data:data})
+ });
+ list.forEach(function(x){x.json=stable(x.data);x.hash=hash(x.json)});
+ return list
+}
+function bkSplit(x){
+ var room=BK_MAX-80,chunks=[],i=0,t=x.json;
+ while(i<t.length){var j=Math.min(t.length,i+room),c=t.charCodeAt(j-1);if(j<t.length&&c>=0xD800&&c<=0xDBFF)j--;chunks.push(t.slice(i,j));i=j}
+ return chunks.map(function(c,n){return {part:x.id,name:x.n,hash:x.hash,i:n+1,total:chunks.length,done:false,text:"@@Z9B|"+x.id+"|"+(n+1)+"/"+chunks.length+"|"+x.hash+"|"+c.length+"@@"+c+"@@END@@"}})
+}
+function bkMake(all){
+ var old=lsGet(BKH_KEY),items=[];
+ bkPieces().forEach(function(x){if(all||old[x.id]!==x.hash)items=items.concat(bkSplit(x))});
+ BKV={items:items,msg:(items.length?"有 "+items.length+" 段需要備份。請逐段按「複製」，貼到記事本存好（同一編號覆蓋舊的）。":"沒有任何變動，不需備份。")+(DEF?"":"（注意：讀不到 defaults.json，本次包含預設內容，份量較大）")};
+ bkShow()
+}
+function bkList(){
+ return (BKV?BKV.items:[]).map(function(x,i){return '<div class="pr"><span class="fl">'+x.part+' '+esc(x.name.replace(/ \d{4}-\d\d$/,""))+(x.total>1?"（第 "+x.i+"/"+x.total+" 段）":"")+'<br><small>'+x.text.length+' 字</small></span><button class="b" data-bkcopy="'+i+'">'+(x.done?"✓ 已存":"複製")+'</button></div>'}).join("")
+}
+function bkShow(){if($("bklist")){$("bklist").innerHTML=bkList();$("bkmsg").textContent=BKV?BKV.msg:""}}
+/* 某一類的所有分段都複製完，才記成「已備份」 */
+function bkDone(i){
+ var x=BKV.items[i];x.done=true;
+ if(BKV.items.every(function(y){return y.part!==x.part||y.done})){var h=lsGet(BKH_KEY);h[x.part]=x.hash;try{localStorage.setItem(BKH_KEY,JSON.stringify(h))}catch(e){}}
+ bkShow()
+}
+function bkCopy(i){
+ var x=BKV.items[i],box=$("bkt");box.value=x.text;
+ if(x.manual){bkDone(i);return}
+ var fail=function(){x.manual=true;box.focus();box.select();$("bkmsg").textContent="無法自動複製。請手動複製上方文字框內容，存好後再按一次同一個按鈕打勾。"};
+ if(!navigator.clipboard)return fail();
+ navigator.clipboard.writeText(x.text).then(function(){bkDone(i)},fail)
+}
+function bkParse(text){
+ var re=/@@Z9B\|([0-9-]+)\|(\d+)\/(\d+)\|([0-9a-z]+)\|(\d+)@@/g,m,out=[];
+ while((m=re.exec(text))){
+  var len=+m[5],c=text.substr(re.lastIndex,len);
+  if(c.length!==len||text.substr(re.lastIndex+len,7)!=="@@END@@")throw new Error(m[1]+" 第 "+m[2]+" 段不完整，請重新複製這一段");
+  out.push({part:m[1],i:+m[2],total:+m[3],hash:m[4],c:c});re.lastIndex+=len+7
+ }
+ if(!out.length)throw new Error("備份格式錯誤");
+ return out
+}
+function bkApply(id,data){
+ var no=id.slice(0,2),p=BK_PARTS.filter(function(x){return x.id===no})[0];
+ if(!p||!isRecord(data))throw new Error(id+" 資料格式錯誤");
+ if(no==="08"){
+  var month=id.slice(3);if(!isRecord(data.days))throw new Error(id+" 資料格式錯誤");
+  Object.keys(S.tm.days).forEach(function(d){if(d.slice(0,7)===month&&!data.days[d]){delete S.tm.days[d];delete S.tm.settled[d]}});
+  each(data.days,function(d,v){v.seg=(S.tm.days[d]||{}).seg||[];S.tm.days[d]=v});
+  each(data.settled,function(d,v){S.tm.settled[d]=v});return
+ }
+ var arrays={order:1,topics:1,catalog:1,seen:1},records={custom:1,plans:1,my:1,cust:1,pick:1,add:1,tp:1,urlCount:1,lib:1,txt:1,once:1};
+ each(data,function(k,v){
+  if(no!=="10"&&p.k.indexOf(k)<0)return;
+  if((arrays[k]&&!Array.isArray(v))||(records[k]&&!isRecord(v)))throw new Error(id+" 資料格式錯誤");
+  if(k==="once")Object.assign(S.once,v);else S[k]=v
+ });
+ if(no==="01")["act","auto","tts"].forEach(function(k){if(data[k]===undefined)delete S[k]})
+}
+function bkRestore(text){
+ var rx=lsGet(RX_KEY),done=[],waiting=[];
+ bkParse(text).forEach(function(b){
+  var r=rx[b.part];if(!r||r.hash!==b.hash||r.total!==b.total)r=rx[b.part]={hash:b.hash,total:b.total,c:{}};
+  r.c[b.i]=b.c
+ });
+ Object.keys(rx).sort().forEach(function(id){
+  var r=rx[id],have=Object.keys(r.c).length;
+  if(have<r.total){var miss=[];for(var i=1;i<=r.total;i++)if(r.c[i]===undefined)miss.push(i);waiting.push(id+" 還缺第 "+miss.join("、")+" 段");return}
+  var t="";for(var j=1;j<=r.total;j++)t+=r.c[j];
+  delete rx[id];
+  if(hash(t)!==r.hash)throw new Error(id+" 內容有缺漏或被改過，請重新貼上");
+  bkApply(id,JSON.parse(t,function(k,v){if(k==="__proto__"||k==="prototype"||k==="constructor")throw new Error("備份格式錯誤");return v}));
+  var h=lsGet(BKH_KEY);h[id]=r.hash;localStorage.setItem(BKH_KEY,JSON.stringify(h));done.push(id)
+ });
+ localStorage.setItem(RX_KEY,JSON.stringify(rx));
+ var msg=(done.length?"已還原："+done.join("、")+"。":"已收到。")+(waiting.length?waiting.join("；")+"，請繼續貼上。":"");
+ if(done.length){localStorage.setItem("z9",JSON.stringify(S));try{sessionStorage.setItem("z9_rsmsg",msg)}catch(e){}location.reload()}
+ else{$("bkt").value="";$("bkmsg").textContent=msg}
 }
 function validBackupState(o){return isRecord(o)&&isRecord(o.lib)&&isRecord(o.plans)}
 function seedCatalog(){
@@ -267,6 +380,7 @@ var UP1="",UP2="";function u1(h){UP1=h;if($("upd"))$("upd").innerHTML=h}
 function u2(h){UP2=h;if($("upd2"))$("upd2").innerHTML=h}
 function each(o,f){Object.keys(o||{}).forEach(function(k){f(k,o[k])})}
 function applyD(D){
+ DEF=D;
  (D.schools||[]).forEach(function(d){
   var s=SCH.filter(function(x){return x.id===d.id})[0];
   if(!s){s={id:d.id};SCH.push(s)}
@@ -382,6 +496,7 @@ function addRow(){var h='<div class="pr"><select id="ac" class="in" style="flex:
  CAT.concat([["g","功課"]]).forEach(function(c){h+='<option value="'+c[0]+'">'+c[1].replace("一","")+'</option>'});
  return h+'</select><input id="cn" class="in" placeholder="新增項目名稱"><button class="b" data-cadd="1">＋</button></div>'}
 function autoBtn(){return '<button class="pb" data-auto="1">到時間自動播放：'+(S.auto?"開":"關")+'（需保持此頁開啟）</button>'}
+function rsMsg(){try{return sessionStorage.getItem("z9_rsmsg")||""}catch(e){return ""}}
 function home(){
  var h='<div class="tk"><div>'+TK.map(function(t){return '<p>'+t+'</p>'}).join("")+'</div></div>'+warn()+pend()+timerCard()+'<div class="sec">① 選擇宗派（八一修法）</div>'+(V.adding?'<div class="card"><input id="nn" class="in" placeholder="宗派名稱"><input id="nd" class="in" style="margin-top:6px" placeholder="簡述（選填）"><div class="pr"><button class="b" data-nadd="1">新增</button><button class="b" data-ncan="1">取消</button></div></div>':'')+'<div class="g8">';
  schools().forEach(function(x){h+='<button class="cd" data-s="'+x.id+'"><b>'+esc(x.n)+'</b><span>'+esc(x.d||"")+'</span></button>'});var nf=10-S.order.length;if(nf>0)h+='<button class="cd" data-new="1" style="border-style:dashed"><b>＋</b><span>自訂宗派（還可加 '+nf+' 個）</span></button>';else h+='<div class="hint" style="grid-column:1/-1">已滿 10 宗；要新增請先在宗派頁「移除此宗」</div>';
@@ -392,7 +507,7 @@ function home(){
   if(!any)h+='<div class="hint">今天沒有排入課程</div>';
   h+='</div>'+autoBtn();
  }else h+='<div class="hint">進入宗派，在「日課表」按「設為今日採用」，這裡就會出現今日課表。</div>';
- return h+hist()+'<div class="hint">資料只存在這台裝置的瀏覽器；朋友修改不會影響你。</div><div class="sec">備份／還原</div><div class="hint">第一次產生備份會建立完整備份；之後匯出自該完整備份以來累積的變更。差異以完整備份為基準，換裝置時先還原完整備份，再套用最新差異備份；還原差異只合併變更欄位，不覆蓋其他資料。也可按「重新建立完整備份」開始新的基準。</div><textarea id="bkt" class="in" rows="4" placeholder="備份文字"></textarea><div class="pr"><button class="b" data-bkup="1">產生備份</button><button class="b" data-bkfull="1">重新建立完整備份</button><button class="b" data-rest="1">還原</button></div><div id="bkmsg" class="hint"></div><div class="sec">更新與回饋</div><div class="hint">版本 '+APP_VERSION+'　資料 '+(S.dver||"內建")+'</div><div class="pr"><button class="b" data-upd="1">檢查更新</button></div><div id="upd" class="hint">'+UP1+'</div><div id="upd2" class="hint">'+UP2+'</div><textarea id="fbt" class="in" rows="3" placeholder="寫下意見或建議"></textarea><div class="pr"><button class="b" data-fb="1">意見回饋</button></div><div class="hint" style="text-align:center;margin-top:18px">© 2026 五會念佛及本師512悲願　版權所有<br>影音內容版權屬原作者與原上傳者，本 APP 僅提供連結。</div>'}
+ return h+hist()+'<div class="hint">資料只存在這台裝置的瀏覽器；朋友修改不會影響你。</div><div class="sec">備份／還原</div><div class="hint">資料分成 10 類，每段不超過 '+BK_MAX+' 字。按「備份更新部分」只會列出有變動的類別（第一次會全部列出）；請照編號存放，新的覆蓋舊的。經本、連結與預設相同的部分不必備份。<br>還原：把一段貼到下方框內按「還原」，逐段進行，順序不限。</div><textarea id="bkt" class="in" rows="4" placeholder="備份文字"></textarea><div class="pr"><button class="b" data-bkup="1">備份更新部分</button><button class="b" data-bkfull="1">全部重新備份</button><button class="b" data-rest="1">還原</button></div><div id="bkmsg" class="hint">'+esc(BKV?BKV.msg:rsMsg())+'</div><div id="bklist">'+bkList()+'</div><div class="sec">更新與回饋</div><div class="hint">版本 '+APP_VERSION+'　資料 '+(S.dver||"內建")+'</div><div class="pr"><button class="b" data-upd="1">檢查更新</button></div><div id="upd" class="hint">'+UP1+'</div><div id="upd2" class="hint">'+UP2+'</div><textarea id="fbt" class="in" rows="3" placeholder="寫下意見或建議"></textarea><div class="pr"><button class="b" data-fb="1">意見回饋</button></div><div class="hint" style="text-align:center;margin-top:18px">© 2026 五會念佛及本師512悲願　版權所有<br>影音內容版權屬原作者與原上傳者，本 APP 僅提供連結。</div>'}
 function sharedView(s){
  var h='<div class="hint">共用資料庫中的項目可套用到各宗；套用時會複製名稱、連結與經本到目前宗派，之後可各自修改。</div><button class="pb" data-share-apply="1">套用已勾選項目到「'+esc(s.n)+'」</button>';
  CAT.forEach(function(c){
@@ -467,15 +582,16 @@ document.addEventListener("click",function(e){
  else if(e.target.id==="sv"){if(document.activeElement)document.activeElement.blur();sv();var sb=e.target;sb.textContent="已存檔 ✓";setTimeout(function(){sb.textContent="存檔"},1500)}
  else if((v=g(e,"data-r"))!==null)read(v);
  else if(g(e,"data-xr")!==null){$("rd").innerHTML="";$("rd").hidden=true}
- else if(g(e,"data-bkup")!==null||g(e,"data-bkfull")!==null){try{var full=g(e,"data-bkfull")!==null,out=backupSnapshot(full),bb=$("bkt");bb.value=JSON.stringify(out);bb.focus();bb.select();$("bkmsg").textContent=out.format==="z9-full-v1"?"已產生完整備份。":("已產生差異備份，共 "+out.changes.length+" 項變更。")}
-  catch(er){$("bkmsg").textContent="無法產生備份："+(er&&er.message||"儲存空間不足")}}
+ else if(g(e,"data-bkup")!==null||g(e,"data-bkfull")!==null){var full=g(e,"data-bkfull")!==null,go=function(){try{bkMake(full)}catch(er){$("bkmsg").textContent="無法產生備份："+(er&&er.message||"儲存空間不足")}};if(DEF)go();else loadD().then(go)}
+ else if((v=g(e,"data-bkcopy"))!==null)bkCopy(+v);
  else if(g(e,"data-rest")!==null){try{
-  var o=JSON.parse($("bkt").value),next;
+  var raw=$("bkt").value;if(raw.indexOf("@@Z9B|")>=0){bkRestore(raw);return}
+  var o=JSON.parse(raw),next;
   if(o&&o.format==="z9-full-v1"&&validBackupState(o.data)){next=o.data}
   else if(o&&o.format==="z9-delta-v1"&&Array.isArray(o.changes)){next=applyBackupChanges(cloneState(S),o.changes);if(!validBackupState(next))throw new Error("還原後資料格式錯誤")}
   else if(validBackupState(o)){next=o}
   else throw new Error("備份格式錯誤");
-  localStorage.setItem("z9",JSON.stringify(next));localStorage.setItem(BK_KEY,JSON.stringify(next));S=next;location.reload()
+  localStorage.setItem("z9",JSON.stringify(next));localStorage.removeItem(BKH_KEY);S=next;location.reload()
  }catch(er){$("bkmsg").textContent="還原失敗："+(er&&er.message||"請確認備份文字完整")}}
  else if((v=g(e,"data-tab"))!==null){V.tab=+v;render()}
  else if((v=g(e,"data-pl"))!==null){V.plan=v;render()}
